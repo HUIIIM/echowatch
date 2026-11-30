@@ -1,0 +1,66 @@
+name: LLM proof
+
+# Manual dispatch only: proves the LLM analysis backend with the
+# ECHOWATCH_LLM_API_KEY repo secret (a free-tier Gemini key). The secret
+# is masked by GitHub in logs; outputs print statuses, response bodies
+# of tiny test prompts, labels and scores — never the key.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  llm-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ECHOWATCH_LLM_API_KEY: ${{ secrets.ECHOWATCH_LLM_API_KEY }}
+      ECHOWATCH_LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai/
+      ECHOWATCH_LLM_MODEL: gemini-3.8-flash
+      ECHOWATCH_LLM_DEBUG: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e .
+      - name: Diagnose endpoint (native + compat, no double slashes)
+        run: |
+          BASE="https://generativelanguage.googleapis.com/v1beta/openai"
+          echo "--- A: native generateContent (x-goog-api-key) ---"
+          curl -s -m 60 -w '\nHTTP:%{http_code}\n' \
+            -H "x-goog-api-key: $ECHOWATCH_LLM_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"contents":[{"parts":[{"text":"Reply with the single word: ok"}]}]}' \
+            "https://generativelanguage.googleapis.com/v1beta/models/$ECHOWATCH_LLM_MODEL:generateContent" | head -c 2000
+          echo
+          echo "--- B: compat chat, no response_format ---"
+          curl -s -m 60 -w '\nHTTP:%{http_code}\n' \
+            -H "Authorization: Bearer $ECHOWATCH_LLM_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"model\":\"$ECHOWATCH_LLM_MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with this JSON only: {\\\"ok\\\": true}\"}]}" \
+            "$BASE/chat/completions" | head -c 2000
+          echo
+          echo "--- B2: compat chat, fallback candidate gemini-flash-latest ---"
+          curl -s -m 60 -w '\nHTTP:%{http_code}\n' \
+            -H "Authorization: Bearer $ECHOWATCH_LLM_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"model\":\"gemini-flash-latest\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with this JSON only: {\\\"ok\\\": true}\"}]}" \
+            "$BASE/chat/completions" | head -c 1200
+          echo
+          echo "--- C: compat chat, with response_format (llm.py first attempt) ---"
+          curl -s -m 60 -w '\nHTTP:%{http_code}\n' \
+            -H "Authorization: Bearer $ECHOWATCH_LLM_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"model\":\"$ECHOWATCH_LLM_MODEL\",\"temperature\":0,\"messages\":[{\"role\":\"user\",\"content\":\"Reply with this JSON only: {\\\"ok\\\": true}\"}],\"response_format\":{\"type\":\"json_object\"}}" \
+            "$BASE/chat/completions" | head -c 2000
+          echo
+          echo "--- D: compat GET /models ---"
+          curl -s -m 30 -w '\nHTTP:%{http_code}\n' \
+            -H "Authorization: Bearer $ECHOWATCH_LLM_API_KEY" \
+            "$BASE/models" | head -c 2000
+          echo
+      - name: Run LLM backend proof
+        run: python3 scripts/llm_proof.py

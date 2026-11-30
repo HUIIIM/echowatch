@@ -1,0 +1,31 @@
+name: Demo refresh
+
+# The public sandbox (demo.vertciti.com) serves a snapshot collected at build
+# time, and its pages default to a 30-day window: without a rebuild the demo
+# slowly empties. The daily rebuild now comes from Vercel Cron (vercel.json
+# "crons" -> /_demo/refresh), so it does not depend on Actions minutes; this
+# workflow stays as a manual "rebuild now" button. It calls the Vercel
+# project's Deploy Hook, whose URL lives in the repository secret
+# VERCEL_DEMO_DEPLOY_HOOK (Vercel: Project Settings > Git > Deploy Hooks,
+# branch main); without it the job only says so and succeeds.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the demo rebuild
+        env:
+          HOOK: ${{ secrets.VERCEL_DEMO_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::VERCEL_DEMO_DEPLOY_HOOK is not set; skipping the demo refresh."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK" > /dev/null
+          echo "Demo rebuild requested."
