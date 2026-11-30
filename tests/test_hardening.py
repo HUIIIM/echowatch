@@ -240,7 +240,8 @@ def test_safe_url_filter_drops_javascript_links():
     with tempfile.TemporaryDirectory() as tmp:
         db = str(Path(tmp) / "t.db")
         store = Store(db)
-        store.insert(_item(1, url="javascript:alert(document.cookie)", title="Evil link row"))
+        store.insert(_item(1, url="javascript:alert(document.cookie)", title="Evil link row",
+                           when=datetime.now(timezone.utc) - timedelta(hours=1)))
         store.close()
         app = _app(db)
         page = _request(app, "GET", "/mentions?lang=en")[2].decode()
@@ -255,7 +256,8 @@ def test_csv_export_is_spreadsheet_safe():
     with tempfile.TemporaryDirectory() as tmp:
         db = str(Path(tmp) / "t.db")
         store = Store(db)
-        store.insert(_item(1, author='=HYPERLINK("http://evil")', title="Formula row"))
+        store.insert(_item(1, author='=HYPERLINK("http://evil")', title="Formula row",
+                           when=datetime.now(timezone.utc) - timedelta(hours=1)))
         store.close()
         text = pages.mentions_csv(db)
         assert "'=HYPERLINK" in text and ',=HYPERLINK' not in text

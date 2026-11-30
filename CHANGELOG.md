@@ -12,7 +12,9 @@ brand monitoring system described in the README: 15 keyless sources, verdict-fir
 JSON API and MCP server for AI agents, one SQLite file, no external account required. This
 release carries everything listed below, previously developed in a private repository and
 published with a fresh history after a full pre-publication audit (secret scan, third-party
-asset removal, metadata review).
+asset removal, metadata review). Three web tests that read the real clock through the page
+layer now seed their rows relative to it — pinned to fixed October dates, they had silently
+aged out of the 30-day mentions window.
 
 ### Fixed — demo front page timed out
 - At 7,000 mentions the overview and Events pages ran past the demo function's 30 s limit (504):

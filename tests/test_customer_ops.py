@@ -301,8 +301,13 @@ def test_public_demo_is_read_only_pseudonymous_and_throttled():
     with tempfile.TemporaryDirectory() as tmp:
         db = str(Path(tmp) / "a.db")
         store = Store(db)
+        # mentions_page reads the real clock: re-anchor the pinned-date seed
+        # items to it, keeping their relative spacing.
+        from dataclasses import replace
+
+        shift = datetime.now(timezone.utc) - NOW
         for it in _items():
-            store.insert(it)
+            store.insert(replace(it, published_at=it.published_at + shift))
         store.close()
         os.environ["ECHOWATCH_DEMO"] = "1"
         try:
