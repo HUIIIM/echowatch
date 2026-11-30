@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "sh deploy/vercel/build.sh",
+  "outputDirectory": "deploy/vercel/public",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{api/_deploy.py,src/echowatch/**,configs/**,deploy/vercel/demo.db,deploy/vercel/pydeps/**}",
+      "maxDuration": 300
+    }
+  },
+  "crons": [
+    {
+      "path": "/_demo/refresh",
+      "schedule": "17 21 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}

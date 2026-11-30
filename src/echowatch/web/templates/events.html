@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ t('事件') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('事件') }} · {{ window }}</p>
+    <h1>{{ t('故事簇') }} · {{ t('突增日') }}</h1>
+  </div>
+  <div class="scope">
+    <nav class="qtabs" aria-label="{{ t('时间窗') }}">
+      {% for w in windows %}<a href="{{ url('/events', window=w) }}"{% if w == window %} aria-current="true"{% endif %}>{{ w }}</a>{% endfor %}
+    </nav>
+  </div>
+
+  <section class="zone" aria-labelledby="ev1">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">01</span>{{ t('故事簇') }}</p><h2 id="ev1">{{ t('按提及数排序的多来源故事簇') }}</h2></div>
+      <span class="cal"><i class="sdot wip"></i>{{ t('估算') }}</span></div>
+    {% if stories %}
+    <ol class="stories">
+      {% for c in stories %}
+      <li class="story">
+        <span class="rk{{ ' top' if loop.index <= 3 }}">{{ loop.index }}</span>
+        <div><b><a href="{{ c.first_url|safe_url }}" rel="noopener">{{ c.label }}</a></b>
+          <small>{{ c.size }} {{ t('条提及') }} · {{ t('负面') }} {{ '{:.0%}'.format(c.neg_share) }} · {{ t('首发') }} {{ c.first_source }}
+            · {{ c.sources.items()|map('join', ' ')|join(', ') }}{% if c.span_hours is not none %} · {{ t('跨度') }} {{ '{:.0f}'.format(c.span_hours) }}h{% endif %}</small></div>
+        {{ c.spark_svg|safe }}
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="empty">{{ t('本窗口内没有 2 条以上的故事簇。') }}</p>{% endif %}
+    {% if stories_from %}<p class="note">{{ t('故事簇只看本窗口最新的') }} {{ stories_from[0] }} / {{ stories_from[1] }} {{ t('条提及，页面才能及时打开；判定和计数仍用全部提及。') }}</p>{% endif %}
+  </section>
+
+  <section class="zone" aria-labelledby="ev2">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">02</span>{{ t('突增日') }}</p><h2 id="ev2">{{ t('按日声量突增（与简报、MCP hot_events 同一口径）') }}</h2></div>
+      <span class="cal"><i class="sdot ok"></i>{{ t('实测') }}</span></div>
+    {% if spikes %}
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>Date</th><th class="num">{{ t('当日提及') }}</th><th class="num">{{ t('基线') }}</th><th class="num">{{ t('倍数') }}</th><th>{{ t('来源') }}</th></tr></thead>
+      <tbody>{% for e in spikes %}
+        <tr><td><b>{{ e.date }}</b><div class="dash" style="font-size:13px">{{ e.top_titles[:2]|join(' · ') }}</div></td>
+          <td class="num">{{ e.mentions }}</td><td class="num">{{ '{:.1f}'.format(e.baseline) }}</td>
+          <td class="num"><b>{{ '{:.1f}'.format(e.ratio_vs_baseline) }}×</b></td>
+          <td>{{ e.sources.items()|map('join', ' ')|join(', ') }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">{{ t('暂无突增日。') }}</p>{% endif %}
+    <div class="chart" style="margin-top:32px"><h3>{{ t('每日提及') }}</h3>{{ volume_svg|safe }}</div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EchoWatch — Dashboard (UI mock)</title>
+<style>
+  :root{
+    --bg:#F7F7F4; --card:#FFFFFF; --ink:#1B1E23; --muted:#5A6270; --faint:#8A919C;
+    --line:#E4E6DF; --green:#1E7A46; --red:#C0452F; --orange:#C77B29; --neutral:#7C8698;
+    --radius:10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Inter","HarmonyOS Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.55;
+  }
+  .num{font-variant-numeric:tabular-nums;}
+  a{color:var(--green); text-decoration:none;}
+
+  /* top bar */
+  .topbar{
+    display:flex; align-items:center; gap:28px;
+    padding:0 28px; height:56px; background:var(--card); border-bottom:1px solid var(--line);
+  }
+  .brand{font-size:17px; font-weight:700; letter-spacing:-.01em;}
+  .brand span{color:var(--green);}
+  nav{display:flex; gap:4px; flex:1;}
+  nav a{color:var(--muted); padding:6px 11px; border-radius:7px; font-size:13.5px;}
+  nav a.active{color:var(--ink); background:var(--bg); font-weight:600;}
+  .topright{display:flex; align-items:center; gap:16px; color:var(--muted); font-size:12.5px;}
+  .mcp{display:flex; align-items:center; gap:6px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block;}
+
+  .wrap{max-width:1360px; margin:0 auto; padding:22px 28px 30px;}
+
+  /* switcher row */
+  .switcher{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+  .switcher .scope{
+    background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:7px 13px; font-weight:600; font-size:13.5px;
+  }
+  .seg{display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--card);}
+  .seg span{padding:7px 14px; font-size:13px; color:var(--muted); border-right:1px solid var(--line);}
+  .seg span:last-child{border-right:none;}
+  .seg span.on{background:var(--ink); color:#fff; font-weight:600;}
+  .sample{
+    margin-left:auto; font-size:11.5px; color:var(--orange); border:1px solid var(--orange);
+    border-radius:20px; padding:3px 11px; font-weight:600; letter-spacing:.02em;
+  }
+
+  /* cards */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px;}
+  .card h3{font-size:13px; font-weight:600; color:var(--ink); margin-bottom:4px;}
+  .card .sub{font-size:12px; color:var(--faint); margin-bottom:12px;}
+  .card .more{font-size:12.5px; font-weight:600;}
+
+  /* insight strip */
+  .insight{
+    background:var(--card); border:1px solid var(--line); border-left:3px solid var(--green);
+    border-radius:var(--radius); padding:16px 22px; margin-bottom:16px;
+    font-size:15px; line-height:1.6;
+  }
+  .insight b{font-weight:700;}
+  .insight .neg{color:var(--red); font-weight:600;}
+
+  /* KPI row */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:16px;}
+  .kpi .label{font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); font-weight:600;}
+  .kpi .value{font-size:32px; font-weight:700; letter-spacing:-.02em; margin:5px 0 3px;}
+  .kpi .delta{font-size:12.5px; color:var(--muted);}
+  .kpi .delta .up{color:var(--ink); font-weight:600;}
+  .kpi .delta .bad{color:var(--red); font-weight:600;}
+  .kpi .scope-note{font-size:11.5px; color:var(--faint); margin-top:7px; border-top:1px solid var(--line); padding-top:7px;}
+
+  /* main grid */
+  .grid{display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:16px;}
+  .stack{display:grid; gap:16px;}
+
+  .legend{display:flex; gap:18px; font-size:12px; color:var(--muted); margin-bottom:8px;}
+  .legend i{width:10px; height:10px; border-radius:3px; display:inline-block; margin-right:5px; vertical-align:-1px;}
+
+  /* sentiment bar */
+  .sentbar{display:flex; height:16px; border-radius:5px; overflow:hidden; margin:10px 0 12px;}
+  .sentnums{display:flex; gap:26px; font-size:13px;}
+  .sentnums b{font-size:16px;}
+  .sentnums .pos{color:var(--green);} .sentnums .neu{color:var(--neutral);} .sentnums .neg{color:var(--red);}
+
+  /* alerts */
+  .alert{display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line);}
+  .alert:last-of-type{border-bottom:none;}
+  .alert .adot{width:9px; height:9px; border-radius:50%; margin-top:6px; flex:none;}
+  .alert .at{font-weight:600; font-size:13.5px;}
+  .alert .am{color:var(--muted); font-size:12.5px;}
+  .alert .aw{margin-left:auto; color:var(--faint); font-size:12px; white-space:nowrap; padding-top:2px;}
+
+  /* events */
+  .event{display:flex; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid var(--line);}
+  .event:last-child{border-bottom:none; padding-bottom:2px;}
+  .rank{font-size:15px; font-weight:700; color:var(--faint); width:20px; text-align:center; flex:none;}
+  .rank.top{color:var(--ink);}
+  .event .et{font-weight:600; font-size:14px;}
+  .event .em{color:var(--muted); font-size:12.5px;}
+  .event .em .spike{color:var(--red); font-weight:600;}
+  .event svg{margin-left:auto; flex:none;}
+
+  /* sources */
+  .srcrow{display:grid; grid-template-columns:88px 1fr 44px; align-items:center; gap:10px; padding:5px 0; font-size:13px;}
+  .srcbar{height:9px; border-radius:4px; background:var(--line); position:relative;}
+  .srcbar i{position:absolute; inset:0 auto 0 0; border-radius:4px; background:var(--neutral);}
+  .srcbar i.first{background:var(--green);}
+  .srcnum{text-align:right; color:var(--muted);}
+
+  .chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px;}
+  .chip{border:1px solid var(--line); border-radius:20px; padding:4px 12px; font-size:12.5px; color:var(--muted); background:var(--card);}
+
+  footer{
+    margin-top:20px; padding-top:16px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    color:var(--faint); font-size:12px;
+  }
+  footer .built b{color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">Echo<span>Watch</span></div>
+  <nav>
+    <a class="active" href="#">Dashboard</a>
+    <a href="#">Mentions</a>
+    <a href="#">Events</a>
+    <a href="#">Subscriptions</a>
+    <a href="#">Alerts</a>
+    <a href="#">Briefs</a>
+    <a href="#">Settings</a>
+  </nav>
+  <div class="topright">
+    <span>Updated 14:32 ET</span>
+    <span class="mcp"><span class="dot"></span> MCP connected</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="switcher">
+    <span class="scope">All subscriptions ▾</span>
+    <div class="seg"><span class="on">24h</span><span>7d</span><span>30d</span></div>
+    <span class="sample">SAMPLE DATA — LAYOUT MOCK</span>
+  </div>
+
+  <!-- C-0 insight -->
+  <section class="insight">
+    Mentions rose <b>+18.2%</b> in the last 24 hours, driven by the <b>Acme AI open-weights launch</b> (event #1).
+    Separately, <span class="neg">negative share climbed to 11.4%</span> as an API pricing backlash (event #2) gathered pace on Reddit.
+  </section>
+
+  <!-- KPI row -->
+  <section class="kpis">
+    <div class="card kpi">
+      <div class="label">Mentions</div>
+      <div class="value num">1,284</div>
+      <div class="delta"><span class="up">▲ 18.2%</span> vs previous 24h</div>
+      <div class="scope-note">last 24h · 5 sources · n=1,284</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Negative share</div>
+      <div class="value num">11.4%</div>
+      <div class="delta"><span class="bad">▲ 2.3 pts</span> vs previous 24h</div>
+      <div class="scope-note">LLM-scored · n=1,284 · model v2.3</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Active events</div>
+      <div class="value num">23</div>
+      <div class="delta"><span class="up">5 new</span> clusters today</div>
+      <div class="scope-note">clusters with ≥10 mentions · last 24h</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Open alerts</div>
+      <div class="value num">3</div>
+      <div class="delta"><span class="bad">1 critical</span> · webhook on</div>
+      <div class="scope-note">spike vs 7-day baseline</div>
+    </div>
+  </section>
+
+  <!-- main grid -->
+  <section class="grid">
+    <div class="stack">
+      <div class="card">
+        <h3>Mentions &amp; sentiment trend</h3>
+        <div class="sub">Volume is rising for a third straight day; average sentiment is drifting down as event #2 grows.</div>
+        <div class="legend">
+          <span><i style="background:#B9C4BE"></i>Mentions per day</span>
+          <span><i style="background:#1E7A46"></i>Avg sentiment</span>
+          <span><i style="background:#C0452F"></i>Negative spike</span>
+        </div>
+        <svg viewBox="0 0 640 190" width="100%" role="img" aria-label="Mentions bar chart with sentiment line">
+          <line x1="10" y1="160" x2="630" y2="160" stroke="#E4E6DF"/>
+          <g fill="#B9C4BE">
+            <rect x="10"  y="106" width="30" height="54" rx="3"/>
+            <rect x="55"  y="96"  width="30" height="64" rx="3"/>
+            <rect x="100" y="110" width="30" height="50" rx="3"/>
+            <rect x="145" y="90"  width="30" height="70" rx="3"/>
+            <rect x="190" y="79"  width="30" height="81" rx="3"/>
+            <rect x="235" y="93"  width="30" height="67" rx="3"/>
+            <rect x="280" y="84"  width="30" height="76" rx="3"/>
+            <rect x="325" y="70"  width="30" height="90" rx="3"/>
+            <rect x="370" y="77"  width="30" height="83" rx="3"/>
+            <rect x="415" y="55"  width="30" height="105" rx="3"/>
+            <rect x="460" y="66"  width="30" height="94" rx="3"/>
+            <rect x="505" y="46"  width="30" height="114" rx="3"/>
+            <rect x="550" y="58"  width="30" height="102" rx="3"/>
+            <rect x="595" y="38"  width="30" height="122" rx="3"/>
+          </g>
+          <polyline points="25,89 70,85 115,92 160,82 205,86 250,78 295,83 340,90 385,95 430,100 475,96 520,103 565,99 610,105"
+                    fill="none" stroke="#1E7A46" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="105" r="4.5" fill="#C0452F"/>
+          <g fill="#8A919C" font-size="10.5">
+            <text x="14" y="178">Sep 30</text><text x="320" y="178">Oct 7</text><text x="592" y="178">Oct 13</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card">
+        <h3>Sentiment distribution</h3>
+        <div class="sub">Share of scored mentions, last 24h. Select a segment to open Mentions pre-filtered.</div>
+        <div class="sentbar">
+          <div style="width:38.2%; background:#1E7A46"></div>
+          <div style="width:50.4%; background:#7C8698"></div>
+          <div style="width:11.4%; background:#C0452F"></div>
+        </div>
+        <div class="sentnums num">
+          <span class="pos">Positive <b>38.2%</b> · 490</span>
+          <span class="neu">Neutral <b>50.4%</b> · 647</span>
+          <span class="neg">Negative <b>11.4%</b> · 147</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Alerts</h3>
+      <div class="sub">Spikes vs 7-day rolling baseline</div>
+      <div class="alert">
+        <span class="adot" style="background:#C0452F"></span>
+        <div>
+          <div class="at">API pricing backlash is spiking</div>
+          <div class="am num">+212% mentions vs baseline · 168 mentions · mostly Reddit</div>
+        </div>
+        <span class="aw">12m ago</span>
+      </div>
+      <div class="alert">
+        <span class="adot" style="background:#C77B29"></span>
+        <div>
+          <div class="at">Negative share above threshold</div>
+          <div class="am num">18.9% in the last 6h vs 11.4% daily average</div>
+        </div>
+        <span class="aw">1h ago</span>
+      </div>
+      <div class="alert">
+        <span class="adot" style="background:#7C8698"></span>
+        <div>
+          <div class="at">New event cluster detected</div>
+          <div class="am num">“EU region outage” · 96 mentions and growing</div>
+        </div>
+        <span class="aw">3h ago</span>
+      </div>
+      <p style="margin-top:12px"><a class="more" href="#">View all alerts →</a></p>
+    </div>
+  </section>
+
+  <!-- bottom layer -->
+  <section class="grid">
+    <div class="card">
+      <h3>Top events</h3>
+      <div class="sub">Clusters ranked by mentions, last 24h</div>
+
+      <div class="event">
+        <span class="rank top">1</span>
+        <div>
+          <div class="et">Acme AI launches open-weights model</div>
+          <div class="em num">214 mentions · neg 6% · <span class="spike">+212%</span> · first seen Hacker News</div>
+        </div>
+        <svg viewBox="0 0 90 26" width="90" height="26"><polyline points="2,20 18,17 34,18 50,11 66,8 82,3" fill="none" stroke="#1E7A46" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="event">
+        <span class="rank top">2</span>
+        <div>
+          <div class="et">API pricing changes spark developer backlash</div>
+          <div class="em num">168 mentions · neg 34% · <span class="spike">+96%</span> · first seen Reddit</div>
+        </div>
+        <svg viewBox="0 0 90 26" width="90" height="26"><polyline points="2,21 18,19 34,14 50,13 66,7 82,5" fill="none" stroke="#C0452F" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="event">
+        <span class="rank top">3</span>
+        <div>
+          <div class="et">Earnings: cloud division beats estimates</div>
+          <div class="em num">121 mentions · neg 4% · +38% · first seen GDELT</div>
+        </div>
+        <svg viewBox="0 0 90 26" width="90" height="26"><polyline points="2,18 18,15 34,16 50,12 66,13 82,9" fill="none" stroke="#7C8698" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="event">
+        <span class="rank">4</span>
+        <div>
+          <div class="et">Service outage in EU region</div>
+          <div class="em num">96 mentions · neg 41% · <span class="spike">+64%</span> · first seen Bluesky</div>
+        </div>
+        <svg viewBox="0 0 90 26" width="90" height="26"><polyline points="2,22 18,20 34,21 50,10 66,8 82,6" fill="none" stroke="#C0452F" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="event">
+        <span class="rank">5</span>
+        <div>
+          <div class="et">Founder interview on agent infrastructure</div>
+          <div class="em num">74 mentions · neg 3% · +21% · first seen RSS</div>
+        </div>
+        <svg viewBox="0 0 90 26" width="90" height="26"><polyline points="2,19 18,18 34,14 50,15 66,12 82,11" fill="none" stroke="#7C8698" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h3>Mentions by source</h3>
+        <div class="sub">Last 24h · share of 1,284</div>
+        <div class="srcrow"><span>GDELT</span><div class="srcbar"><i class="first" style="width:100%"></i></div><span class="srcnum num">412</span></div>
+        <div class="srcrow"><span>RSS</span><div class="srcbar"><i style="width:86%"></i></div><span class="srcnum num">356</span></div>
+        <div class="srcrow"><span>Reddit</span><div class="srcbar"><i style="width:58%"></i></div><span class="srcnum num">238</span></div>
+        <div class="srcrow"><span>Hacker News</span><div class="srcbar"><i style="width:42%"></i></div><span class="srcnum num">171</span></div>
+        <div class="srcrow"><span>Bluesky</span><div class="srcbar"><i style="width:26%"></i></div><span class="srcnum num">107</span></div>
+      </div>
+
+      <div class="card">
+        <h3>Top terms</h3>
+        <div class="sub">Most frequent terms in scope</div>
+        <div class="chips">
+          <span class="chip">model release</span>
+          <span class="chip">API pricing</span>
+          <span class="chip">open source</span>
+          <span class="chip">founder</span>
+          <span class="chip">earnings</span>
+          <span class="chip">outage</span>
+          <span class="chip">agents</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Sample data for layout demonstration · Window: last 24h · Sources: GDELT, RSS, Reddit, Hacker News, Bluesky · Mock generated 2026-10-13</span>
+    <span class="built">Built by <b>vertciti</b> — AI agent infrastructure · <a href="https://vertciti.com">vertciti.com</a></span>
+  </footer>
+
+</main>
+</body>
+</html>

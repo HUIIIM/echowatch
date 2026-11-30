@@ -1,0 +1,11 @@
+# NPR text-only edition (text.npr.org): a story index page whose
+# article pages are plain-text HTML — a natural html_list source.
+# full_text = true (the default): every harvested story link is
+# fetched and run through the article extractor, so stored items
+# carry the story body, not just the headline anchor text.
+
+name = "npr-text"
+type = "html_list"
+url_template = "https://text.npr.org/"
+cadence_minutes = 60
+full_text = true

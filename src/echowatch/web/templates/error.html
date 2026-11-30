@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('出错了') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <section class="onboard" aria-labelledby="err-h">
+    <p class="eyebrow">{{ status }}</p>
+    <h2 id="err-h">{{ t(headline) }}</h2>
+    <p>{{ t(detail) }}</p>
+    {% if request_id %}<p class="note">{{ t('请求编号') }}{{ colon }}<code>{{ request_id }}</code> — {{ t('报告问题时附上它，日志里能找到这次请求。') }}</p>{% endif %}
+    <p><a class="cta-s ghost" href="{{ url('/') }}">{{ t('回到态势页') }}</a></p>
+  </section>
+</div>
+{% endblock %}

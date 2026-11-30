@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ t('提及') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('提及') }} · {{ t('处置收件箱') }} · {{ window }}{% if q %} · {{ t('全文检索（FTS5）') }}{% endif %}</p>
+    <h1>{% if q %}“{{ q }}”{% else %}{{ t('提及') }}{% endif %}</h1>
+    <p class="lede">{{ shown }} {{ t('条结果') }}{% if pages > 1 %} · {{ t('第') }} {{ first }}–{{ last }}{% endif %}{% if muted %} · {{ t('已静音') }} {{ muted }}{% endif %}</p>
+  </div>
+
+  <div class="views">
+    {% if views %}<span class="qlabel">{{ t('我的视图') }}</span>
+    {% for v in views %}<span class="vchip{{ ' on' if v.current }}"><a href="{{ v.url }}"{% if v.current %} aria-current="true"{% endif %}>{{ v.name }}</a><form method="post" action="/views/delete"><input type="hidden" name="id" value="{{ v.id }}"><input type="hidden" name="back" value="{{ back }}"><button type="submit" aria-label="{{ t('删除视图') }} {{ v.name }}" title="{{ t('删除视图') }}">×</button></form></span>{% endfor %}{% endif %}
+    {% if (q or src or pol or sub_id or status or window != '30d') and not (views|selectattr('current')|list) %}
+    <form class="vsave" method="post" action="/views/save">
+      {% for k, val in (('q', q), ('src', src), ('pol', pol), ('window', window), ('sub', sub_id), ('status', status)) %}{% if val %}<input type="hidden" name="{{ k }}" value="{{ val }}">{% endif %}{% endfor %}
+      <input name="name" maxlength="60" required placeholder="{{ t('给当前筛选起个名字') }}" aria-label="{{ t('视图名称') }}">
+      <button class="chip" type="submit">{{ t('保存为视图') }}</button>
+    </form>{% endif %}
+  </div>
+
+  <div class="scope">
+    <nav class="qtabs" aria-label="{{ t('处置状态') }}">
+      {% for k in ('', 'new', 'todo', 'done', 'ignored', 'all') %}
+      <a href="{{ url('/mentions', q=q, src=src, window=window, pol=pol, sub=sub_id, status=k) }}"{% if k == status %} aria-current="true"{% endif %}>
+        {% if k == '' %}{{ t('收件箱') }}{% elif k == 'all' %}{{ t('全部') }}{% else %}{{ t(triage_words[k]) }} · {{ status_counts[k] }}{% endif %}</a>
+      {% endfor %}
+    </nav>
+    <nav class="qtabs" aria-label="{{ t('时间窗') }}">
+      {% for w in windows %}
+      <a href="{{ url('/mentions', q=q, src=src, pol=pol, sub=sub_id, status=status, window=w) }}"{% if w == window %} aria-current="true"{% endif %}>{{ w }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <form class="filters" method="get" action="/mentions">
+    <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="window" value="{{ window }}"><input type="hidden" name="status" value="{{ status }}">
+    {% if lang == 'en' %}<input type="hidden" name="lang" value="en">{% endif %}
+    <label class="qlabel" for="sub">{{ t('订阅') }}</label>
+    <select id="sub" name="sub">
+      <option value="">{{ t('全部关键词') }}</option>
+      {% for sb in subs %}<option value="{{ sb.id }}"{% if sb.id == sub_id %} selected{% endif %}>{{ sb.name }}</option>{% endfor %}
+    </select>
+    <label class="qlabel" for="src">{{ t('来源') }}</label>
+    <select id="src" name="src">
+      <option value="">{{ t('全部来源') }}</option>
+      {% for name in sources %}<option value="{{ name }}"{% if name == src %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <label class="qlabel" for="pol">{{ t('情感') }}</label>
+    <select id="pol" name="pol">
+      <option value="">{{ t('全部') }}</option>
+      {% for k in ('neg', 'neu', 'pos') %}<option value="{{ k }}"{% if k == pol %} selected{% endif %}>{{ t(pol_words[k]) }} · {{ counts[k] }}</option>{% endfor %}
+    </select>
+    <button class="cta-s ghost" type="submit">{{ t('筛选') }}</button>
+    <a class="cta-s ghost" href="{{ csv_url }}">{{ t('导出 CSV') }}</a>
+    <span class="cal"><i class="sdot wip"></i>{{ t('估算') }} · {{ t('情感分') }} lexicon</span>
+  </form>
+
+  {% if rows %}
+  <form id="bulk" method="post" action="/triage/bulk" class="bulkbar">
+    <input type="hidden" name="back" value="{{ back }}">
+    <span class="qlabel">{{ t('批量') }}</span>
+    {% for st in ('todo', 'done', 'ignored', 'new') %}
+    <button class="chip" type="submit" name="status" value="{{ st }}">{{ t(triage_words[st]) }}</button>
+    {% endfor %}
+  </form>
+  <ol class="sres">
+    {% for r in rows %}
+    <li class="st-{{ r.status }}">
+      <label class="pick"><input type="checkbox" form="bulk" name="k_{{ loop.index }}" value="{{ r.key }}" aria-label="{{ t('选择') }}"></label>
+      <div>
+        <b><a href="{{ url('/mention', key=r.key, back=back) }}">{{ r.title|safe }}</a></b>
+        {% if r.snippet %}<p>{{ r.snippet|safe }}</p>{% endif %}
+        <div class="meta">{{ r.source }}{% if r.author %} · {{ r.author }}{% endif %} · {{ r.when }}{% if r.url|safe_url %} · <a href="{{ r.url|safe_url }}" rel="noopener noreferrer">{{ t('原文') }} ↗</a>{% endif %}
+          {% for tg in r.tags %}<span class="tagchip">{{ tg }}</span>{% endfor %}
+          {% if r.note %}<span class="notechip">✎ {{ r.note }}</span>{% endif %}</div>
+        <div class="tri">
+          {% for st in ('todo', 'done', 'ignored') %}
+          <form method="post" action="/triage"><input type="hidden" name="back" value="{{ back }}"><input type="hidden" name="key" value="{{ r.key }}">
+            <button class="chip{{ ' on' if r.status == st }}" type="submit" name="status" value="{{ 'new' if r.status == st else st }}" aria-pressed="{{ 'true' if r.status == st else 'false' }}">{{ t(triage_words[st]) }}</button></form>
+          {% endfor %}
+          <details class="more"><summary class="chip">{{ t('标签与备注') }}</summary>
+            <form method="post" action="/triage" class="tagform"><input type="hidden" name="back" value="{{ back }}"><input type="hidden" name="key" value="{{ r.key }}">
+              <input name="tags" value="{{ r.tags|join(', ') }}" placeholder="{{ t('标签，逗号分隔') }}" aria-label="{{ t('标签') }}">
+              <input name="note" value="{{ r.note }}" maxlength="500" placeholder="{{ t('备注') }}" aria-label="{{ t('备注') }}">
+              <button class="cta-s ghost" type="submit">{{ t('保存') }}</button></form>
+            {% if r.author %}
+            <form method="post" action="/mutes/add"><input type="hidden" name="back" value="{{ back }}"><input type="hidden" name="kind" value="author"><input type="hidden" name="value" value="{{ r.author }}">
+              <button class="chip" type="submit">{{ t('静音作者') }} {{ r.author }}</button></form>
+            {% endif %}
+          </details>
+        </div>
+      </div>
+      <div class="pol"><span class="pol-{{ r.pol }}">{{ t(pol_words[r.pol]) }}</span><span class="dash">{{ '{:+.2f}'.format(r.score) }}</span>
+        <span class="tstat ts-{{ r.status }}">{{ t(triage_words[r.status]) }}</span></div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="{{ t('分页') }}">
+    {% if prev_url %}<a class="chip" href="{{ prev_url }}" rel="prev">← {{ t('上一页') }}</a>{% else %}<span class="chip off">← {{ t('上一页') }}</span>{% endif %}
+    <span class="dash">{{ page_no }} / {{ pages }}</span>
+    {% if next_url %}<a class="chip" href="{{ next_url }}" rel="next">{{ t('下一页') }} →</a>{% else %}<span class="chip off">{{ t('下一页') }} →</span>{% endif %}
+  </nav>
+  {% endif %}
+  {% if sandbox and q %}<div class="live-after"><p><b>{{ t('没找到想要的？') }}</b></p>{% include "_live_search.html" %}</div>{% endif %}
+  {% else %}
+  <div class="onboard empty-search">
+    {% if q %}
+    <p><b>{{ t('没有找到') }}「{{ q }}」</b> — {{ t('搜索只查已经采集到的公开讨论，不会现场上网去搜。') }}</p>
+    {% if sandbox %}
+    {% include "_live_search.html" %}
+    <p>{{ t('或者搜演示站已有的话题') }}{{ colon }}{% for sb in subs %}<a class="chip" href="{{ url('/mentions', q=sb.name) }}">{{ sb.name }}</a> {% endfor %}</p>
+    {% elif demo %}
+    <p>{{ t('演示站采集的话题是') }}{{ colon }}{% for sb in subs %}<a class="chip" href="{{ url('/mentions', q=sb.name) }}">{{ sb.name }}</a> {% endfor %}{{ t('换一个这些话题里的词试试。') }}</p>
+    <p class="note">{{ t('想监测自己的名字或品牌：自托管后在「订阅」里加上它并采集，就能看到关于它的公开讨论。演示站关闭了对外采集，所以搜不到新词。') }} <a href="https://github.com/HUIIIM/echowatch#quick-start">{{ t('如何自托管') }} →</a></p>
+    {% else %}
+    <p class="note">{{ t('想监测这个词：先在') }} <a href="{{ url('/subscriptions') }}">{{ t('订阅') }}</a> {{ t('里加上它，再到') }} <a href="{{ url('/sources') }}">{{ t('数据源') }}</a> {{ t('点「立即采集」。') }}</p>
+    {% endif %}
+    {% else %}<p class="empty">{{ t('没有匹配的提及。') }}</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

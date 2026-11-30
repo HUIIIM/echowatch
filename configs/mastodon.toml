@@ -1,0 +1,15 @@
+# Mastodon public hashtag timeline (mastodon.social). No key.
+# The keyword is used as a hashtag: use a single word ("anthropic", not "anthropic ai").
+name = "mastodon"
+type = "json_api"
+url_template = "https://mastodon.social/api/v1/timelines/tag/{keyword}?limit=40"
+items_path = ""
+cadence_minutes = 60
+
+[fields]
+id = "uri"
+title = "content"
+url = "url"
+author = "account.acct"
+text = "content"
+published = "created_at"

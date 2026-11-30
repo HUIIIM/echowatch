@@ -1,0 +1,11 @@
+{# Live web search for the current query (sandbox: a few per visitor). Expects q, live_left. #}
+{% if live_left is none or live_left > 0 %}
+<form class="live-search" method="post" action="/live/search"
+      data-busy-text="{{ t('正在网上搜索，约 15 秒…') }}">
+  <input type="hidden" name="q" value="{{ q }}">
+  <button class="cta-s" type="submit">{{ t('去网上现场搜') }}「{{ q }}」</button>
+  <span class="note">{{ t('查 Hacker News、Bluesky、Google 新闻近 30 天的公开内容，约 10–20 秒。') }}{% if live_left is not none %} {{ t('本访客还可搜') }} {{ live_left }} {{ t('次。') }}{% endif %}</span>
+</form>
+{% else %}
+<p class="note">{{ t('现场搜索次数已用完（每位访客 3 次，同一网络每小时最多 6 次）。想不限次数，请自托管。') }}</p>
+{% endif %}

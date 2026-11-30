@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title if item else t('提及') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <p class="crumbline"><a href="{{ back }}">← {{ t('返回提及列表') }}</a></p>
+  {% if not item %}
+  <div class="pagehead"><h1>{{ t('找不到这条提及') }}</h1>
+    <p class="lede">{{ t('它可能已被保留策略清理，或链接有误。') }}</p></div>
+  {% else %}
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('提及') }} · {{ item.source }}{% if item.author %} · {{ item.author }}{% endif %} · {{ item.when }}{% if item.muted %} · {{ t('已静音') }}{% endif %}</p>
+    <h1 class="mtitle">{{ item.title }}</h1>
+    {% if item.url|safe_url %}<p><a class="cta-s" href="{{ item.url|safe_url }}" rel="noopener noreferrer">{{ t('打开原文') }} ↗</a></p>{% endif %}
+  </div>
+
+  <section class="zone two mdetail">
+    <div>
+      <div class="zhead"><div><p class="eyebrow">{{ t('全文') }}</p></div></div>
+      {% if item.text %}<div class="mtext">{{ item.text }}</div>
+      {% else %}<p class="note">{{ t('来源只提供了标题，没有正文。') }}</p>{% endif %}
+    </div>
+    <div>
+      <div class="zhead"><div><p class="eyebrow">{{ t('情感判断') }}</p>
+        <h2><span class="pol-{{ pol }}">{{ t(pol_words[pol]) }}</span> <span class="dash">{{ '{:+.2f}'.format(score) }}</span></h2></div></div>
+      <p class="note">{{ t('词典基线估算：标题计两次，下面是起作用的词；前两个词里有否定词（如 not、never）时方向反转。') }}</p>
+      {% if evidence_pos or evidence_neg %}
+      <ul class="evid">
+        {% for w in evidence_pos %}<li class="pos"><b>{{ w[0] }}</b> <span>+{{ w[1] }}</span>{% if w[2] %} <i>{{ t('被否定') }}</i>{% endif %}</li>{% endfor %}
+        {% for w in evidence_neg %}<li class="neg"><b>{{ w[0] }}</b> <span>{{ w[1] }}</span>{% if w[2] %} <i>{{ t('被否定') }}</i>{% endif %}</li>{% endfor %}
+      </ul>
+      {% else %}<p>{{ t('没有命中情感词，所以记为中性。') }}</p>{% endif %}
+
+      <div class="zhead" style="margin-top:28px"><div><p class="eyebrow">{{ t('命中的订阅') }}</p></div></div>
+      {% if matched_subs %}<p>{% for sb in matched_subs %}<a class="chip" href="{{ url('/mentions', sub=sb.id) }}">{{ sb.name }}</a> {% endfor %}</p>
+      {% else %}<p class="note">{{ t('不属于任何订阅。') }}</p>{% endif %}
+
+      <div class="zhead" style="margin-top:28px"><div><p class="eyebrow">{{ t('处置') }}</p></div></div>
+      <div class="tri">
+        {% for st in ('todo', 'done', 'ignored') %}
+        <form method="post" action="/triage"><input type="hidden" name="back" value="{{ self_url }}"><input type="hidden" name="key" value="{{ item.key }}">
+          <button class="chip{{ ' on' if status == st }}" type="submit" name="status" value="{{ 'new' if status == st else st }}" aria-pressed="{{ 'true' if status == st else 'false' }}">{{ t(triage_words[st]) }}</button></form>
+        {% endfor %}
+      </div>
+      <form method="post" action="/triage" class="tagform"><input type="hidden" name="back" value="{{ self_url }}"><input type="hidden" name="key" value="{{ item.key }}">
+        <input name="tags" value="{{ tags|join(', ') }}" placeholder="{{ t('标签，逗号分隔') }}" aria-label="{{ t('标签') }}">
+        <input name="note" value="{{ note }}" maxlength="500" placeholder="{{ t('备注') }}" aria-label="{{ t('备注') }}">
+        <button class="cta-s ghost" type="submit">{{ t('保存') }}</button></form>
+
+      <div class="zhead" style="margin-top:28px"><div><p class="eyebrow">{{ t('处理记录') }}</p></div></div>
+      {% if history %}
+      <ol class="hist">{% for h in history %}<li><span class="dash">{{ h.at }}</span> {{ h.actor }} · {{ h.action }}{% if h.detail %} · {{ h.detail }}{% endif %}</li>{% endfor %}</ol>
+      {% else %}<p class="note">{{ t('还没有人处理过这条。') }}</p>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{"id": "s001", "category": "praise", "text": "Acme's new dashboard is excellent, setup took five minutes", "label": "pos"}
+{"id": "s002", "category": "praise", "text": "Really impressed: support fixed our outage within the hour, great team", "label": "pos"}
+{"id": "s003", "category": "praise", "text": "Acme shares surge after record quarterly profit", "label": "pos"}
+{"id": "s004", "category": "praise", "text": "Loving the new release, the search is so much faster", "label": "pos"}
+{"id": "s005", "category": "praise", "text": "Acme wins enterprise deal with a major European bank", "label": "pos"}
+{"id": "s006", "category": "praise", "text": "Customers praise Acme's transparent pricing", "label": "pos"}
+{"id": "s007", "category": "praise", "text": "This update is a breakthrough for small teams", "label": "pos"}
+{"id": "s008", "category": "praise", "text": "Acme expands to Singapore and plans to hire 200 engineers", "label": "pos"}
+{"id": "s009", "category": "praise", "text": "Five stars, best tool we adopted this year", "label": "pos"}
+{"id": "s010", "category": "praise", "text": "Acme's partnership with the university is a welcome boost for local startups", "label": "pos"}
+{"id": "s011", "category": "complaint", "text": "Acme app crashed again and I lost my whole draft", "label": "neg"}
+{"id": "s012", "category": "complaint", "text": "Terrible support, nobody answered my ticket for a week", "label": "neg"}
+{"id": "s013", "category": "complaint", "text": "Acme shares plunge after the CEO resigns amid fraud allegations", "label": "neg"}
+{"id": "s014", "category": "complaint", "text": "Data breach at Acme exposes millions of customer records", "label": "neg"}
+{"id": "s015", "category": "complaint", "text": "Acme announces layoffs of 10% of staff", "label": "neg"}
+{"id": "s016", "category": "complaint", "text": "Regulators open investigation into Acme's billing practices", "label": "neg"}
+{"id": "s017", "category": "complaint", "text": "The latest update is slow and buggy, a real step backwards", "label": "neg"}
+{"id": "s018", "category": "complaint", "text": "Acme sued over misleading advertising", "label": "neg"}
+{"id": "s019", "category": "complaint", "text": "Customers furious after Acme doubles prices overnight", "label": "neg"}
+{"id": "s020", "category": "complaint", "text": "Outage: Acme services down across Asia for six hours", "label": "neg"}
+{"id": "s021", "category": "factual", "text": "Acme will hold its annual developer conference on 12 March", "label": "neu"}
+{"id": "s022", "category": "factual", "text": "Acme publishes its Q3 earnings report on Thursday", "label": "neu"}
+{"id": "s023", "category": "factual", "text": "How to export a CSV from Acme", "label": "neu"}
+{"id": "s024", "category": "factual", "text": "Acme appoints a new chief financial officer", "label": "neu"}
+{"id": "s025", "category": "factual", "text": "Acme version 4.2 release notes", "label": "neu"}
+{"id": "s026", "category": "factual", "text": "Acme moves its headquarters to Berlin", "label": "neu"}
+{"id": "s027", "category": "factual", "text": "Interview with Acme's head of design about the new logo", "label": "neu"}
+{"id": "s028", "category": "factual", "text": "Acme's API now accepts JSON and XML", "label": "neu"}
+{"id": "s029", "category": "factual", "text": "Acme lists its office hours for the holiday season", "label": "neu"}
+{"id": "s030", "category": "factual", "text": "Comparison table: Acme versus three other monitoring tools", "label": "neu"}
+{"id": "s031", "category": "negation", "text": "Acme is not good at handling large files", "label": "neg"}
+{"id": "s032", "category": "negation", "text": "I would never recommend Acme to a friend", "label": "neg"}
+{"id": "s033", "category": "negation", "text": "Not a single problem since we switched to Acme", "label": "pos"}
+{"id": "s034", "category": "negation", "text": "The update didn't fix anything", "label": "neg"}
+{"id": "s035", "category": "negation", "text": "No complaints so far, it just works", "label": "pos"}
+{"id": "s036", "category": "negation", "text": "Acme's support wasn't helpful at all", "label": "neg"}
+{"id": "s037", "category": "negation", "text": "Hardly any improvement over the last version", "label": "neg"}
+{"id": "s038", "category": "negation", "text": "The migration went without issues", "label": "pos"}
+{"id": "s039", "category": "negation", "text": "I don't love the new layout", "label": "neg"}
+{"id": "s040", "category": "negation", "text": "Acme never fails us during peak season", "label": "pos"}
+{"id": "s041", "category": "mixed", "text": "Great features, but the pricing is outrageous", "label": "neg"}
+{"id": "s042", "category": "mixed", "text": "Slow start, but the support team turned it around brilliantly", "label": "pos"}
+{"id": "s043", "category": "mixed", "text": "Revenue rose while profits fell sharply", "label": "neg"}
+{"id": "s044", "category": "mixed", "text": "Good product, terrible documentation", "label": "neg"}
+{"id": "s045", "category": "mixed", "text": "Despite the outage, Acme handled communication well", "label": "pos"}
+{"id": "s046", "category": "mixed", "text": "Acme beat estimates but warned of a weak next quarter", "label": "neg"}
+{"id": "s047", "category": "mixed", "text": "The app is fast, though the design feels dated", "label": "pos"}
+{"id": "s048", "category": "mixed", "text": "Layoffs hit sales while engineering keeps hiring", "label": "neg"}
+{"id": "s049", "category": "mixed", "text": "Strong growth, rising costs", "label": "neu"}
+{"id": "s050", "category": "mixed", "text": "Acme fixed the bug quickly after a bad week", "label": "pos"}
+{"id": "s051", "category": "hard", "text": "Oh great, another update that breaks login. Thanks Acme", "label": "neg"}
+{"id": "s052", "category": "hard", "text": "Acme's reliability is legendary, legendary for going down every Monday", "label": "neg"}
+{"id": "s053", "category": "hard", "text": "Killer feature: offline mode", "label": "pos"}
+{"id": "s054", "category": "hard", "text": "This app is sick, totally worth it", "label": "pos"}
+{"id": "s055", "category": "hard", "text": "Acme crushed the competition in the benchmark", "label": "pos"}
+{"id": "s056", "category": "hard", "text": "Well, that was a fun three hours of downtime", "label": "neg"}
+{"id": "s057", "category": "hard", "text": "Acme's stock is on fire today", "label": "pos"}
+{"id": "s058", "category": "hard", "text": "Can't believe how good the new search is", "label": "pos"}
+{"id": "s059", "category": "hard", "text": "Sure, because paying twice for the same feature makes sense", "label": "neg"}
+{"id": "s060", "category": "hard", "text": "The risk dashboard flags fraud before it happens", "label": "pos"}
+{"id": "s061", "category": "chinese", "text": "Acme 的新版本太好用了，搜索快了很多", "label": "pos"}
+{"id": "s062", "category": "chinese", "text": "客服一周都没回复，太失望了", "label": "neg"}
+{"id": "s063", "category": "chinese", "text": "Acme 宣布裁员百分之十", "label": "neg"}
+{"id": "s064", "category": "chinese", "text": "Acme 将于下周发布第三季度财报", "label": "neu"}
+{"id": "s065", "category": "chinese", "text": "这次更新修复了所有问题，非常满意", "label": "pos"}
+{"id": "s066", "category": "chinese", "text": "数据泄露事件影响数百万用户", "label": "neg"}
+{"id": "s067", "category": "chinese", "text": "Acme 与清华大学达成合作", "label": "pos"}
+{"id": "s068", "category": "chinese", "text": "如何从 Acme 导出数据", "label": "neu"}
+{"id": "s069", "category": "chinese", "text": "价格涨了一倍，用户纷纷吐槽", "label": "neg"}
+{"id": "s070", "category": "chinese", "text": "Acme 在新加坡设立新办公室", "label": "neu"}

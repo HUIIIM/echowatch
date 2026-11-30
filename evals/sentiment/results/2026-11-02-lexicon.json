@@ -1,0 +1,289 @@
+{
+  "backend": "lexicon",
+  "cases": 70,
+  "accuracy": 0.571,
+  "macro_f1": 0.572,
+  "per_class": {
+    "pos": {
+      "precision": 0.7,
+      "recall": 0.519,
+      "f1": 0.596,
+      "support": 27
+    },
+    "neu": {
+      "precision": 0.382,
+      "recall": 0.929,
+      "f1": 0.542,
+      "support": 14
+    },
+    "neg": {
+      "precision": 0.812,
+      "recall": 0.448,
+      "f1": 0.578,
+      "support": 29
+    }
+  },
+  "by_category": {
+    "praise": 1.0,
+    "complaint": 0.9,
+    "factual": 1.0,
+    "negation": 0.5,
+    "mixed": 0.2,
+    "hard": 0.1,
+    "chinese": 0.3
+  },
+  "confusion": {
+    "pos->pos": 14,
+    "pos->neu": 10,
+    "pos->neg": 3,
+    "neu->pos": 1,
+    "neu->neu": 13,
+    "neu->neg": 0,
+    "neg->pos": 5,
+    "neg->neu": 11,
+    "neg->neg": 13
+  },
+  "misses": [
+    {
+      "id": "s020",
+      "category": "complaint",
+      "text": "Outage: Acme services down across Asia for six hours",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s032",
+      "category": "negation",
+      "text": "I would never recommend Acme to a friend",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s033",
+      "category": "negation",
+      "text": "Not a single problem since we switched to Acme",
+      "label": "pos",
+      "predicted": "neg",
+      "score": -0.25
+    },
+    {
+      "id": "s034",
+      "category": "negation",
+      "text": "The update didn't fix anything",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s035",
+      "category": "negation",
+      "text": "No complaints so far, it just works",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s036",
+      "category": "negation",
+      "text": "Acme's support wasn't helpful at all",
+      "label": "neg",
+      "predicted": "pos",
+      "score": 0.25
+    },
+    {
+      "id": "s041",
+      "category": "mixed",
+      "text": "Great features, but the pricing is outrageous",
+      "label": "neg",
+      "predicted": "pos",
+      "score": 0.25
+    },
+    {
+      "id": "s042",
+      "category": "mixed",
+      "text": "Slow start, but the support team turned it around brilliantly",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s043",
+      "category": "mixed",
+      "text": "Revenue rose while profits fell sharply",
+      "label": "neg",
+      "predicted": "pos",
+      "score": 0.25
+    },
+    {
+      "id": "s045",
+      "category": "mixed",
+      "text": "Despite the outage, Acme handled communication well",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s046",
+      "category": "mixed",
+      "text": "Acme beat estimates but warned of a weak next quarter",
+      "label": "neg",
+      "predicted": "pos",
+      "score": 0.25
+    },
+    {
+      "id": "s048",
+      "category": "mixed",
+      "text": "Layoffs hit sales while engineering keeps hiring",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s049",
+      "category": "mixed",
+      "text": "Strong growth, rising costs",
+      "label": "neu",
+      "predicted": "pos",
+      "score": 0.5
+    },
+    {
+      "id": "s050",
+      "category": "mixed",
+      "text": "Acme fixed the bug quickly after a bad week",
+      "label": "pos",
+      "predicted": "neg",
+      "score": -0.25
+    },
+    {
+      "id": "s051",
+      "category": "hard",
+      "text": "Oh great, another update that breaks login. Thanks Acme",
+      "label": "neg",
+      "predicted": "pos",
+      "score": 0.25
+    },
+    {
+      "id": "s052",
+      "category": "hard",
+      "text": "Acme's reliability is legendary, legendary for going down every Monday",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s053",
+      "category": "hard",
+      "text": "Killer feature: offline mode",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s054",
+      "category": "hard",
+      "text": "This app is sick, totally worth it",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s055",
+      "category": "hard",
+      "text": "Acme crushed the competition in the benchmark",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s056",
+      "category": "hard",
+      "text": "Well, that was a fun three hours of downtime",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s057",
+      "category": "hard",
+      "text": "Acme's stock is on fire today",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s059",
+      "category": "hard",
+      "text": "Sure, because paying twice for the same feature makes sense",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s060",
+      "category": "hard",
+      "text": "The risk dashboard flags fraud before it happens",
+      "label": "pos",
+      "predicted": "neg",
+      "score": -0.5714
+    },
+    {
+      "id": "s061",
+      "category": "chinese",
+      "text": "Acme 的新版本太好用了，搜索快了很多",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s062",
+      "category": "chinese",
+      "text": "客服一周都没回复，太失望了",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s063",
+      "category": "chinese",
+      "text": "Acme 宣布裁员百分之十",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s065",
+      "category": "chinese",
+      "text": "这次更新修复了所有问题，非常满意",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s066",
+      "category": "chinese",
+      "text": "数据泄露事件影响数百万用户",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s067",
+      "category": "chinese",
+      "text": "Acme 与清华大学达成合作",
+      "label": "pos",
+      "predicted": "neu",
+      "score": 0.0
+    },
+    {
+      "id": "s069",
+      "category": "chinese",
+      "text": "价格涨了一倍，用户纷纷吐槽",
+      "label": "neg",
+      "predicted": "neu",
+      "score": 0.0
+    }
+  ],
+  "run_at": "2026-11-02T00:48Z"
+}

@@ -1,0 +1,33 @@
+# EchoWatch one-command deployment.
+#
+#   docker compose up -d        # dashboard at http://localhost:8321
+#   docker compose run --rm cli sources    # one-off CLI commands
+#   docker compose run --rm cli fetch --source hn --keyword "AI agent"
+#
+# Mentions persist in ./data on the host (mounted over /app/data).
+
+services:
+  echowatch:
+    build: .
+    image: echowatch:latest
+    ports:
+      - "127.0.0.1:8321:8321"   # this machine only; put a TLS + auth proxy in front to expose it
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+
+  # One-off CLI runs against the same image and data volume.
+  # `profiles` keeps it out of the default `docker compose up`.
+  cli:
+    image: echowatch:latest
+    profiles: ["cli"]
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - path: .env
+        required: false
+    entrypoint: ["echowatch"]
+    command: ["stats"]

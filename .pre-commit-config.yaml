@@ -1,0 +1,17 @@
+# pre-commit hooks that mirror CI's lint job, so a commit fails locally for the same reasons CI would.
+#   pip install pre-commit && pre-commit install
+# Local hooks run the tools from your environment (make install), so no hook repository is fetched.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (same rules as CI)
+        entry: ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: tests
+        name: test suite
+        entry: python -m pytest -q
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

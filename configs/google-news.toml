@@ -1,0 +1,13 @@
+# Google News search (RSS). No key. Server-side keyword search across Google News publishers.
+name = "google-news"
+type = "rss"
+url_template = "https://news.google.com/rss/search?q={keyword}&hl=en-US&gl=US&ceid=US:en"
+cadence_minutes = 60
+
+[fields]
+id = "guid"
+title = "title"
+url = "link"
+author = "source"
+text = "title"
+published = "pubDate"

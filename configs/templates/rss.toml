@@ -1,0 +1,17 @@
+# Template: generic RSS 2.0 / Atom feed.
+# Copy this file to configs/<your-source>.toml and edit name + url_template.
+# Field names are XML element names (namespace-insensitive) inside each
+# <item>/<entry>. The defaults below already fit most WordPress-style feeds.
+
+name = "my-rss"                # source id; stored on every item
+type = "rss"
+url_template = "https://example.com/feed.xml"   # may contain {keyword}
+cadence_minutes = 60           # scheduler interval for this source
+
+[fields]
+id = "guid"                    # per-item unique id element
+title = "title"
+url = "link"
+author = "creator"             # dc:creator; use "author" if the feed has one
+text = "description"           # use "summary"/"content" for Atom variants
+published = "pubDate"          # Atom feeds: "published"

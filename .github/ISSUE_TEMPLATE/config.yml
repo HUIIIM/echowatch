@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/HUIIIM/echowatch/security/advisories/new
+    about: Report privately — never in a public issue.
+  - name: Documentation
+    url: https://github.com/HUIIIM/echowatch/tree/main/docs
+    about: Getting started, user guide, configuration, CLI, MCP and API references.

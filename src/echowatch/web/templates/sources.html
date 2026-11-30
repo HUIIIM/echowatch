@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ t('数据源') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('数据源') }} · {{ t('采集') }}</p>
+    <h1>{{ t('从哪里听，多久听一次') }}</h1>
+    <p class="lede">{{ t('开关每个来源、立即采集、设置自动采集；每次采集都有记录。看不到的平台在下面写明，不假装全网覆盖。') }}</p>
+  </div>
+
+  <section class="zone two" aria-labelledby="s1">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">01</span>{{ t('立即采集') }}</p>
+        <h2 id="s1">{{ terms|length }} {{ t('个检索词') }} × {{ sources|selectattr('enabled')|list|length }} {{ t('个已启用来源') }}</h2></div></div>
+      {% if terms %}<p class="qchips">{% for x in terms %}<span class="tagchip">{{ x }}</span>{% endfor %}</p>
+      {% else %}<p class="empty">{{ t('还没有订阅，没有可采集的检索词。') }} <a href="{{ url('/subscriptions') }}">{{ t('新建订阅') }} →</a></p>{% endif %}
+      <form method="post" action="/sources/collect"><button class="cta-s" type="submit"{% if not terms %} disabled{% endif %}>{{ t('立即采集') }}</button></form>
+      <p class="note">{{ t('采集在后台进行，通常 1–3 分钟；刷新下方采集记录查看结果。') }}
+        {% if last_collection_age is not none %}{{ t('上次采集') }}{{ colon }}{{ ago(last_collection_age) }}{% endif %}</p>
+    </div>
+    <form class="form" method="post" action="/sources/schedule">
+      <p class="eyebrow"><span class="zn">02</span>{{ t('自动采集') }}</p>
+      <label class="check"><input type="checkbox" name="auto_collect" value="1"{% if auto_collect %} checked{% endif %}> {{ t('开启自动采集，并在每轮采集后检查预警') }}</label>
+      <label>{{ t('间隔（分钟，5–1440）') }}<input name="collect_interval_minutes" type="number" min="5" max="1440" value="{{ interval }}"></label>
+      <label>{{ t('数据保留天数（留空＝永久）') }}<input name="retention_days" type="number" min="1" value="{{ retention }}" placeholder="365"></label>
+      <button class="cta-s" type="submit">{{ t('保存') }}</button>
+      <p class="note">{{ t('内置调度随 echowatch serve 运行；也可以继续用 cron 调 echowatch collect，两者走同一条路径。') }}</p>
+    </form>
+  </section>
+
+  <section class="zone" aria-labelledby="s3">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">03</span>{{ t('数据源') }}</p><h2 id="s3">{{ sources|length }} {{ t('个来源') }}</h2></div>
+      <span class="cal"><i class="sdot ok"></i>{{ t('实测') }}</span></div>
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('来源') }}</th><th>{{ t('类型') }}</th><th>{{ t('状态') }}</th><th>{{ t('最近入库') }}</th><th class="num">{{ t('累计') }}</th><th>{{ t('上次采集') }}</th><th>{{ t('启用') }}</th></tr></thead>
+      <tbody>{% for s in sources %}
+        <tr><td><b>{{ s.name }}</b></td>
+          <td class="dash">{{ s.kind }}{% if s.type %} · {{ s.type }}{% endif %}</td>
+          <td>{% if s.health %}<span class="st"><i class="sdot {{ s.health.status }}"></i>{{ t(status_words[s.health.status]) }}</span>{% else %}<span class="dash">—</span>{% endif %}</td>
+          <td>{{ ago(s.health.age_hours) if s.health else '—' }}</td>
+          <td class="num">{{ s.health.total if s.health else '—' }}</td>
+          <td>{% if s.last_run %}{% if s.last_run.error %}<span class="pol-neg" title="{{ s.last_run.error }}">{{ t('失败') }}</span>{% else %}+{{ s.last_run.inserted }} / {{ s.last_run.fetched }}{% endif %}{% else %}<span class="dash">—</span>{% endif %}</td>
+          <td><form method="post" action="/sources/toggle"><input type="hidden" name="name" value="{{ s.name }}"><input type="hidden" name="enabled" value="{{ '0' if s.enabled else '1' }}">
+            <button class="chip{{ ' on' if s.enabled }}" type="submit" aria-pressed="{{ 'true' if s.enabled else 'false' }}">{{ t('已启用') if s.enabled else t('已停用') }}</button></form></td></tr>
+      {% endfor %}</tbody></table></div>
+    <p class="note">{{ t('新增来源只需在 configs/ 放一个 TOML 文件（RSS / JSON API / HTML 列表），见 configs/README.md。') }}</p>
+  </section>
+
+  <section class="zone two" aria-labelledby="s4">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">04</span>{{ t('采集记录') }}</p><h2 id="s4">{{ t('最近') }} {{ runs|length }}</h2></div></div>
+      {% if runs %}<div class="tscroll"><table class="dt">
+        <thead><tr><th>{{ t('时间') }}</th><th>{{ t('来源') }}</th><th>{{ t('检索词') }}</th><th class="num">{{ t('新增') }}</th><th>{{ t('结果') }}</th></tr></thead>
+        <tbody>{% for r in runs %}
+          <tr><td>{{ when(r.finished_at) }}</td><td>{{ r.source }}</td><td>{{ r.keyword }}</td>
+            <td class="num">{{ r.inserted }} / {{ r.fetched }}</td>
+            <td>{% if r.error %}<span class="st"><i class="sdot neg"></i><span class="dash">{{ r.error[:80] }}</span></span>{% else %}<span class="st"><i class="sdot ok"></i>{{ t('成功') }}</span>{% endif %}</td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<p class="empty">{{ t('还没有采集记录。') }}</p>{% endif %}
+    </div>
+    <form class="form" method="post" action="/import" id="importform">
+      <p class="eyebrow"><span class="zn">05</span>{{ t('导入 CSV') }}</p>
+      <p class="note">{{ t('从 Brandwatch、Meltwater、Talkwalker、Brand24 或表格导出的 CSV 直接导入：按列名自动识别标题、链接、正文、作者、时间、来源。重复导入不会重复入库。') }}</p>
+      <label>{{ t('文件') }}<input type="file" accept=".csv,text/csv" id="csvfile"></label>
+      <label>{{ t('或粘贴 CSV') }}<textarea name="csv" id="csvtext" rows="5" placeholder="title,url,date&#10;..."></textarea></label>
+      <input type="hidden" name="filename" id="csvname">
+      <label>{{ t('来源名（CSV 无来源列时使用）') }}<input name="source" value="import" maxlength="60"></label>
+      <button class="cta-s" type="submit">{{ t('导入') }}</button>
+    </form>
+  </section>
+
+  <section class="zone" aria-labelledby="s6">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">06</span>{{ t('盲区声明') }}</p><h2 id="s6">{{ t('我们看不到的地方') }}</h2></div>
+      <span class="cal"><i class="sdot plan"></i>{{ t('待接') }}</span></div>
+    <div class="tscroll"><table class="dt"><thead><tr><th>{{ t('平台') }}</th><th>{{ t('原因') }}</th></tr></thead>
+      <tbody>{% for name, why in blind_spots %}<tr><td><b>{{ name }}</b></td><td class="dash">{{ why }}</td></tr>{% endfor %}</tbody></table></div>
+    <p class="note">{{ t('判定只覆盖上表之外、已启用的来源。需要这些平台时，可以导入它们的官方导出 CSV。') }}</p>
+  </section>
+</div>
+{% endblock %}

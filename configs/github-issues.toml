@@ -1,0 +1,16 @@
+# NOTE: not verified live in the build sandbox (its proxy returns 403 for api.github.com);
+# the request shape follows GitHub's documented search API. Treat as unverified until a live run.
+# GitHub issues and pull requests mentioning the keyword (search API). No key (10 searches/minute).
+name = "github-issues"
+type = "json_api"
+url_template = "https://api.github.com/search/issues?q={keyword}&sort=created&order=desc&per_page=50"
+items_path = "items"
+cadence_minutes = 240
+
+[fields]
+id = "html_url"
+title = "title"
+url = "html_url"
+author = "user.login"
+text = "body"
+published = "created_at"

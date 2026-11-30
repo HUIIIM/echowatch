@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ t('设置') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('设置') }}</p>
+    <h1>{{ t('数据源') }} · {{ t('分析通道') }} · {{ t('MCP 接入') }}</h1>
+  </div>
+
+  <section class="zone">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">01</span>{{ t('数据健康') }}</p><h2>{{ t('数据源') }}</h2></div></div>
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('来源') }}</th><th>{{ t('状态') }}</th><th>{{ t('最近入库') }}</th><th class="num">{{ t('累计') }}</th></tr></thead>
+      <tbody>{% for h in health %}
+        <tr><td><b>{{ h.source }}</b></td><td><span class="st"><i class="sdot {{ h.status }}"></i>{{ t(status_words[h.status]) }}</span></td>
+          <td>{{ ago(h.age_hours) }}</td><td class="num">{{ h.total }}</td></tr>
+      {% else %}<tr><td colspan="4" class="dash">—</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+
+  <section class="zone">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">02</span>{{ t('采集计划') }}</p><h2>{{ t('采集计划') }}</h2></div></div>
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('来源') }}</th><th class="num">{{ t('间隔') }}</th><th>{{ t('启用') }}</th><th>{{ t('上次运行') }}</th></tr></thead>
+      <tbody>{% for s in data.subscriptions %}
+        <tr><td><b>{{ s.source }}</b></td><td class="num">{{ s.interval_minutes }} {{ t('分钟') }}</td>
+          <td><span class="st"><i class="sdot {{ 'ok' if s.enabled else 'plan' }}"></i>{{ t('是') if s.enabled else t('否') }}</span></td>
+          <td>{{ s.last_run_at or '—' }}</td></tr>
+      {% endfor %}</tbody></table></div>
+  </section>
+
+  <section class="zone two">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">03</span>{{ t('分析通道') }}</p><h2>{{ t('LLM 已配置') if llm else t('未配置（词典基线）') }}</h2></div>
+        <span class="cal"><i class="sdot {{ 'ok' if llm else 'wip' }}"></i>{{ 'llm' if llm else 'lexicon' }}</span></div>
+      <p class="note">{{ t('情感由词典基线估算：仪表盘不为每次刷新逐条调用 LLM；LLM 判定见简报与 MCP，并单独标注。') }}</p>
+      {% if not llm %}<p class="note">{{ t('接入 LLM：在 .env 或环境变量里设置 ECHOWATCH_LLM_API_KEY（任何兼容 OpenAI 接口的服务），重启后生效。密钥只放在服务器上，不经过页面。') }}</p>{% endif %}
+      <p class="note">{{ t('邮件预警') }}{{ colon }}{{ t('已配置') if smtp_on else t('未配置（设置 ECHOWATCH_SMTP_HOST 等）') }}</p>
+      <div class="zhead" style="margin-top:32px"><div><p class="eyebrow"><span class="zn">04</span>{{ t('显示时区') }}</p><h2>{{ tz_label }}</h2></div></div>
+      <form class="form inline" method="post" action="/settings/display">
+        <select name="display_tz" aria-label="{{ t('显示时区') }}">
+          {% for key, label in tz_choices %}<option value="{{ key }}"{% if key == tz_name %} selected{% endif %}>{{ t(label) }}</option>{% endfor %}
+        </select>
+        <button class="cta-s ghost" type="submit">{{ t('保存') }}</button>
+      </form>
+      <p class="note">{{ t('只影响页面上的时间显示；数据一律按 UTC 存储，导出和接口也用 UTC。') }}</p>
+    </div>
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">05</span>{{ t('MCP 接入') }}</p><h2>7 tools</h2><p class="note">search_mentions · sentiment_trend · hot_events · generate_brief · situation · list_subscriptions · triage_mention</p></div></div>
+      <pre class="cfg">{ "mcpServers": { "echowatch": {
+  "command": "echowatch-mcp" } } }</pre>
+      <div class="zhead" style="margin-top:32px"><div><p class="eyebrow"><span class="zn">06</span>{{ t('存储') }}</p><h2>SQLite</h2></div></div>
+      <table class="dt"><tbody>
+        <tr><td>{{ t('数据库') }}</td><td>{% if demo %}{{ t('演示数据快照（不显示服务器路径）') }}{% elif me and me.role == 'admin' %}<code>{{ db_path }}</code>{% else %}<code>{{ data.app.db_name }}</code>{% endif %}</td></tr>
+        <tr><td>{{ t('条目') }}</td><td class="num">{{ data.store.total_items }}</td></tr>
+        <tr><td>{{ t('时间范围') }}</td><td>{{ (data.store.published_range.earliest or '—')[:10] }} → {{ (data.store.published_range.latest or '—')[:10] }}</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+  <section class="zone two">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">07</span>{{ t('静音') }}</p><h2>{{ mutes|length }} · {{ t('已静音') }} {{ muted }} {{ t('条') }}</h2></div></div>
+      <p class="note">{{ t('静音对所有页面、预警和导出同时生效，不只是隐藏一个视图。') }}</p>
+      {% if mutes %}<table class="dt"><tbody>{% for m in mutes %}
+        <tr><td>{{ t('作者') if m.kind == 'author' else t('词') }}</td><td><b>{{ m.value }}</b></td>
+          <td><form method="post" action="/mutes/delete"><input type="hidden" name="id" value="{{ m.id }}"><button class="chip" type="submit">{{ t('取消静音') }}</button></form></td></tr>
+      {% endfor %}</tbody></table>{% endif %}
+      <form class="form inline" method="post" action="/mutes/add">
+        <select name="kind" aria-label="{{ t('类型') }}"><option value="term">{{ t('词') }}</option><option value="author">{{ t('作者') }}</option></select>
+        <input name="value" required maxlength="120" aria-label="{{ t('静音') }}" placeholder="{{ t('如：giveaway') }}">
+        <button class="cta-s ghost" type="submit">{{ t('静音') }}</button>
+      </form>
+    </div>
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">08</span>{{ t('时间线标注') }}</p><h2>{{ notes|length }}</h2></div></div>
+      {% if notes %}<table class="dt"><tbody>{% for a in notes %}
+        <tr><td>{{ a.day }}</td><td><b>{{ a.label }}</b></td>
+          <td><form method="post" action="/annotations/delete"><input type="hidden" name="id" value="{{ a.id }}"><button class="chip" type="submit">{{ t('删除') }}</button></form></td></tr>
+      {% endfor %}</tbody></table>{% else %}<p class="note">{{ t('在态势页走势图下方添加标注（如发布会、事故），图上会出现编号旗标。') }}</p>{% endif %}
+      <p class="note">{{ t('口径版本') }} <code>{{ caliber_version }}</code> — {{ t('阈值或公式变化时递增，不同版本的判定回执不可比。') }}</p>
+    </div>
+  </section>
+  <section class="zone two">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">09</span>{{ t('备份与保留') }}</p><h2>{{ t('数据在你手里') }}</h2></div></div>
+      <p><a class="cta-s" href="/backup.db">{{ t('下载数据库备份') }}</a></p>
+      <p class="note">{{ t('一份一致的在线快照：提及和全部工作区数据（订阅、处置、规则、日志、AI 答案）都在这一个文件里。') }}</p>
+      <form class="form inline" method="post" action="/retention/prune" data-confirm="{{ t('永久删除早于这个天数的提及？') }}">
+        <input name="days" type="number" min="1" required value="{{ retention or 365 }}" aria-label="{{ t('天数') }}">
+        <button class="cta-s ghost" type="submit">{{ t('立即清理更早的提及') }}</button>
+      </form>
+      <p class="note">{{ t('自动保留天数在「来源」页设置；当前') }}{{ colon }}{{ retention or t('永久') }}</p>
+      <div class="zhead" style="margin-top:32px"><div><p class="eyebrow"><span class="zn">10</span>{{ t('访问控制') }}</p>
+        <h2>{{ t('已开启登录') if auth_on else t('未开启登录') }}</h2></div>
+        <span class="cal"><i class="sdot {{ 'ok' if auth_on else 'wip' }}"></i>ECHOWATCH_PASSWORD</span></div>
+      {% if auth_on %}<form method="post" action="/logout"><button class="cta-s ghost" type="submit">{{ t('退出登录') }}</button></form>
+      {% else %}<p class="note">{{ t('设置 ECHOWATCH_PASSWORD 后重启即可要求登录；否则请只绑定本机地址或放在认证代理之后。') }}</p>{% endif %}
+    </div>
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">11</span>{{ t('操作审计') }}</p><h2>{{ t('谁在什么时候改了什么') }}</h2></div>
+        <span class="cal"><i class="sdot {{ 'ok' if audit_check.ok else 'neg' }}"></i>{% if audit_check.ok %}{{ t('哈希链完整') }} · {{ audit_check.entries }}{% else %}{{ t('哈希链断裂于') }} #{{ audit_check.first_bad_id }}{% endif %}</span></div>
+      {% if (not me or me.role == 'admin') and audit_head %}<p class="note">{{ t('链头') }} #{{ audit_head.id }} <code>{{ audit_head.hash[:16] }}…</code> — {{ t('每天把它记到本机以外（echowatch audit head），整条链被改写也能发现。') }}</p>{% endif %}
+      {% if audit and (not me or me.role == 'admin') %}<div class="tscroll"><table class="dt">
+        <thead><tr><th>{{ t('时间') }}</th><th>{{ t('操作者') }}</th><th>{{ t('操作') }}</th><th>{{ t('详情') }}</th></tr></thead>
+        <tbody>{% for a in audit %}<tr><td>{{ when(a.at) }}</td><td><b>{{ a.actor }}</b></td><td>{{ a.action }}</td><td class="dash">{{ a.detail }}</td></tr>{% endfor %}</tbody></table></div>
+      {% elif me and me.role != 'admin' %}<p class="note">{{ t('审计明细只对管理员显示。') }}</p>
+      {% else %}<p class="empty">{{ t('还没有操作记录。') }}</p>{% endif %}
+      <p class="note">{{ t('操作者区分仪表盘、CLI、MCP（agent）；备注和导入内容不会写入审计。') }}</p>
+    </div>
+  </section>
+  <section class="zone two" id="people">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">12</span>{{ t('成员与权限') }}</p>
+        <h2>{% if people_count %}{{ people_count }} {{ t('个账号') }}{% else %}{{ t('还没有账号') }}{% endif %}</h2></div></div>
+      <p class="note">{{ t('三种角色：只读（查看与导出）、编辑（可改订阅、处置、规则、数据源）、管理员（另可管理成员、下载整库备份、清理数据）。') }}</p>
+      {% if can_manage_people and people %}
+      <div class="tscroll"><table class="dt">
+        <thead><tr><th>{{ t('邮箱') }}</th><th>{{ t('角色') }}</th><th>{{ t('状态') }}</th><th>{{ t('最近登录') }}</th><th></th></tr></thead>
+        <tbody>{% for u in people %}
+          <tr><td><b>{{ u.email }}</b>{% if u.name %} <span class="dash">{{ u.name }}</span>{% endif %}</td>
+            <td><form method="post" action="/users/update" class="inline-form"><input type="hidden" name="id" value="{{ u.id }}">
+              <select name="role" aria-label="{{ t('角色') }}">{% for r in roles %}<option value="{{ r }}"{% if r == u.role %} selected{% endif %}>{{ t(role_words[r]) }}</option>{% endfor %}</select>
+              <button class="chip" type="submit">{{ t('改角色') }}</button></form></td>
+            <td>{% if u.disabled %}<span class="dash">{{ t('已停用') }}</span>{% else %}{{ t('正常') }}{% endif %}</td>
+            <td>{{ when(u.last_login_at) }}</td>
+            <td><form method="post" action="/users/update" class="inline-form"{% if not u.disabled %} data-confirm="{{ t('停用后此人的会话和令牌立即失效。确定？') }}"{% endif %}><input type="hidden" name="id" value="{{ u.id }}"><input type="hidden" name="disabled" value="{{ '0' if u.disabled else '1' }}">
+              <button class="chip" type="submit">{{ t('启用') if u.disabled else t('停用') }}</button></form></td></tr>
+        {% endfor %}</tbody></table></div>
+      {% endif %}
+    </div>
+    {% if can_manage_people %}
+    <form class="form" method="post" action="/users/save">
+      <p class="eyebrow">{{ t('添加成员') }}</p>
+      <label>{{ t('邮箱') }}<input name="email" type="email" required autocomplete="off"></label>
+      <label>{{ t('姓名（可选）') }}<input name="name" maxlength="80"></label>
+      <label>{{ t('初始密码（至少 10 位）') }}<input name="password" type="password" required minlength="10" autocomplete="new-password"></label>
+      <label>{{ t('角色') }}<select name="role">{% for r in roles %}<option value="{{ r }}"{% if r == 'editor' %} selected{% endif %}>{{ t(role_words[r]) }}</option>{% endfor %}</select></label>
+      <button class="cta-s" type="submit">{{ t('添加') }}</button>
+      {% if not people_count %}<p class="note">{{ t('第一个账号自动成为管理员；创建后整个仪表盘开始要求登录。') }}</p>{% endif %}
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="zone" id="tokens">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">13</span>{{ t('API 令牌') }}</p><h2>{{ t('给脚本、agent 和集成用的个人令牌') }}</h2></div></div>
+    {% if revealed_token %}
+    <div class="reveal" role="alert"><p><b>{{ t('新令牌只显示这一次，请立即复制保存：') }}</b></p><pre class="cfg">{{ revealed_token }}</pre>
+      <p class="note">{{ t('用法：请求头加 Authorization: Bearer <令牌>。接口文档见 /api/docs。') }}</p></div>
+    {% endif %}
+    {% if tokens %}
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('名称') }}</th><th>{{ t('所有者') }}</th><th>{{ t('权限') }}</th><th>{{ t('前缀') }}</th><th>{{ t('最近使用') }}</th><th></th></tr></thead>
+      <tbody>{% for tk in tokens %}
+        <tr><td><b>{{ tk.name }}</b></td><td>{{ tk.owner }}</td><td>{{ t('只读') if tk.scope == 'read' else t('读写') }}</td><td><code>{{ tk.prefix }}…</code></td>
+          <td>{{ when(tk.last_used_at) }}</td>
+          <td>{% if tk.revoked %}<span class="dash">{{ t('已吊销') }}</span>{% else %}<form method="post" action="/tokens/revoke" class="inline-form" data-confirm="{{ t('吊销后使用这个令牌的程序会立即失去访问。确定？') }}"><input type="hidden" name="id" value="{{ tk.id }}"><button class="chip" type="submit">{{ t('吊销') }}</button></form>{% endif %}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% endif %}
+    {% if me and me.user and me.user.id %}
+    <form class="form inline" method="post" action="/tokens/create">
+      <input name="name" required maxlength="80" placeholder="{{ t('用途，如：值班 agent') }}" aria-label="{{ t('名称') }}">
+      <select name="scope" aria-label="{{ t('权限') }}"><option value="read">{{ t('只读') }}</option>{% if me.role != 'viewer' %}<option value="write">{{ t('读写') }}</option>{% endif %}</select>
+      <button class="cta-s ghost" type="submit">{{ t('创建令牌') }}</button>
+    </form>
+    <p class="note">{{ t('令牌只存哈希，丢了只能吊销重建；读写令牌的权限不会超过你自己的角色。') }}</p>
+    {% else %}<p class="note">{{ t('令牌属于具体的人：先在上面添加账号并用它登录，再来创建。') }}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

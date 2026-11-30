@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}{{ t('态势') }}{% endblock %}
+{% block alert %}
+<div class="alert" role="note"><div class="wrap">
+  <span class="cal"><i class="sdot wip"></i>{{ t('估算') }}</span>
+  <span>{{ t('情感由词典基线估算：仪表盘不为每次刷新逐条调用 LLM；LLM 判定见简报与 MCP，并单独标注。') }}</span>
+</div></div>
+{% endblock %}
+{% block content %}
+{% set s = sit %}
+<div class="wrap">
+  {% if empty_store %}
+  <section class="onboard" aria-labelledby="ob">
+    <p class="eyebrow">{{ t('开始使用') }}</p>
+    <h2 id="ob">{{ t('三步跑起来') }}</h2>
+    <ol>
+      <li><b>{{ t('建一个订阅') }}</b> — {{ t('你的品牌名和常见写法；再建一个竞品用于对比。') }} <a href="{{ url('/subscriptions') }}">{{ t('订阅') }} →</a></li>
+      <li><b>{{ t('采集') }}</b> — {{ t('在来源页点「立即采集」，或打开自动采集。') }} <a href="{{ url('/sources') }}">{{ t('数据源') }} →</a></li>
+      <li><b>{{ t('设预警') }}</b> — {{ t('判定达到级别时推送到 Slack 或 webhook。') }} <a href="{{ url('/alerts') }}">{{ t('预警') }} →</a></li>
+    </ol>
+    <p class="note">{{ t('也可以把其他工具导出的 CSV 直接导入（来源页），或让 agent 通过 MCP 接入。') }}</p>
+  </section>
+  {% endif %}
+  {% if demo and not empty_store %}
+  <p class="trybar">{{ t('试试搜') }}{{ colon }}{% for word in ('Claude', 'OpenAI', 'MCP') %}<a class="chip" href="{{ url('/mentions', q=word) }}">{{ word }}</a> {% endfor %}<span>{{ t('或用顶部搜索框') }} · <a href="#guide-h">{{ t('第一次来？这样用') }} ↓</a></span></p>
+  {% endif %}
+  <p class="howto">{{ t('怎么看这页') }}{{ colon }}<b>{{ t('先看判定') }}</b> → <b>{{ t('再看驱动事件') }}</b> → {{ t('最后看口径（Zone 7，阈值全公开）') }}</p>
+
+  <div class="scope">
+    <nav class="qtabs" aria-label="{{ t('时间窗') }}">
+      <span class="qlabel">{{ t('时间窗') }}</span>
+      {% for w in windows %}
+      <a href="{{ url('/', window=w, sub=sub_id, kw=kw) }}"{% if w == s.window %} aria-current="true"{% endif %}>{{ w }}</a>
+      {% endfor %}
+    </nav>
+    <nav class="qtabs" aria-label="{{ t('范围') }}">
+      <span class="qlabel">{{ t('范围') }}</span>
+      <a href="{{ url('/', window=s.window) }}"{% if not sub_id and not kw %} aria-current="true"{% endif %}>{{ t('全部关键词') }}</a>
+      {% for sb in subs %}
+      <a href="{{ url('/', window=s.window, sub=sb.id) }}"{% if sb.id == sub_id %} aria-current="true"{% endif %}>{{ sb.name }}</a>
+      {% endfor %}
+      <a href="{{ url('/subscriptions') }}" class="dash">+ {{ t('订阅') }}</a>
+    </nav>
+  </div>
+
+  {# ---------- Zone 1 · verdict ---------- #}
+  <section class="verdict v-{{ s.verdict }}" aria-labelledby="z1h">
+    <div>
+      <p class="eyebrow"><span class="zn">01</span>{{ t('态势判定') }} · {{ s.keyword or t('全部关键词') }} · {{ s.window }}</p>
+      <h1 class="vword" id="z1h"><span class="vk" aria-hidden="true"></span><span class="vword-t">{{ t(verdict_words[s.verdict]) }}</span></h1>
+      <p class="lede">{{ headline }}</p>
+      <div class="conf">
+        <div class="conf-top"><b>{{ t('证据质量') }} · {{ t(conf_band) }}</b><span>{{ s.confidence }}<small style="font-size:14px">/100</small></span></div>
+        <span class="bar"><i style="width:{{ s.confidence }}%"></i></span>
+        <p class="note">{{ t('证据质量分＝证据有多硬（样本、来源、基线、新鲜度），不是事态有多严重。判定和证据质量是两码事。') }}</p>
+      </div>
+      <ul class="reasons" aria-label="{{ t('判定依据') }}">
+        {% for key, text in reasons %}
+        <li><i class="sdot {{ 'neg' if key in ('r_alert','r_ratio','r_neg') else ('plan' if key in ('r_new_sources','r_no_baseline','r_small_sample') else 'ok') }}"></i><span>{{ text }}</span></li>
+        {% endfor %}
+        {% if distance %}
+        <li class="next"><i class="sdot wip"></i><span><b>{{ t('距离') }}{{ t(verdict_words[distance.next]) }}{{ colon }}</b>
+          {% if distance.both_required %}{{ t('需要同时满足') }}{{ colon }}{% endif %}
+          {% if distance.volume_gap is not none %}{{ t('再多') }} {{ distance.volume_gap }} {{ t('条可比提及') }}{% endif %}
+          {% if distance.volume_gap is not none %}{{ t('和') if distance.both_required else t('或') }}{% endif %}
+          {{ t('再多') }} {{ distance.negative_gap }} {{ t('条负面提及') }}</span></li>
+        {% endif %}
+      </ul>
+      <div class="vacts">
+        <button class="cta-s" type="button" data-action="print">{{ t('导出态势单') }}</button>
+        <a class="cta-s ghost" href="{{ url('/mentions', sub=sub_id, status='new') }}">{{ t('处置收件箱') }}{% if todo %} · {{ todo }} {{ t('待处理') }}{% endif %}</a>
+      </div>
+    </div>
+    <aside class="side">
+      <h3>{{ t('口径图例') }}</h3>
+      <ul class="legend">
+        <li><i class="sdot ok"></i>{{ t('实测：存储里的精确计数') }}</li>
+        <li><i class="sdot wip"></i>{{ t('估算：词典情感 / 启发式聚类') }}</li>
+        <li><i class="sdot plan"></i>{{ t('待接：尚未接入的口径，显示为 —') }}</li>
+      </ul>
+      <h3 style="margin-top:28px">{{ t('判定回执') }}</h3>
+      <p class="receipt"><code>{{ receipt.short }}</code></p>
+      <p class="note">{{ t('同样的提及、窗口和阈值，在任何机器上都得到同一个回执；判定事后无法被改。') }}
+        <a href="/api/receipt?{{ 'window=' ~ s.window }}{% if sub_id %}&amp;sub={{ sub_id }}{% endif %}">/api/receipt</a> · {{ t('口径版本') }} {{ receipt.caliber }} · n={{ receipt.n }}</p>
+      {% if muted %}<p class="note">{{ t('已静音') }} {{ muted }} {{ t('条（设置中管理）') }}</p>{% endif %}
+    </aside>
+  </section>
+  {% if demo and not empty_store %}
+  <details class="onboard guide" open aria-labelledby="guide-h">
+    <summary><span class="eyebrow">{{ t('演示导览') }}</span><h2 id="guide-h">{{ t('第一次来？这样用') }}</h2></summary>
+    <ol>
+      <li><b>{{ t('搜一个词') }}</b> — {{ t('试试') }}
+        {% for word in ('Claude', 'OpenAI', 'MCP') %}<a class="chip" href="{{ url('/mentions', q=word) }}">{{ word }}</a> {% endfor %}
+        {{ t('或用页面顶部的搜索框。先查已采集的公开讨论；查不到的词，结果页上可以点「去网上现场搜」（每位访客 3 次）。') }}</li>
+      <li><b>{{ t('看要不要紧') }}</b> — {{ t('本页的大字判定（平稳 / 关注 / 升温 / 告急）回答“现在要不要处理”，下面是推动它的事件和触发的规则。') }}</li>
+      {% if sandbox %}
+      <li><b>{{ t('处置提及') }}</b> — {{ t('在') }} <a href="{{ url('/mentions') }}">{{ t('提及') }}</a> {{ t('页给每一条点“待处理 / 已处理 / 已忽略”，像处理收件箱一样。') }}</li>
+      <li><b>{{ t('建自己的订阅') }}</b> — {{ t('在') }} <a href="{{ url('/subscriptions') }}">{{ t('订阅') }}</a> {{ t('页填一个品牌名和它的常见写法，判定和提及会按它筛选数据。新名字先在提及页「去网上现场搜」一次，就有数据了；自托管后会定时自动采集。') }}</li>
+      {% endif %}
+    </ol>
+    {% if sandbox %}<p class="note">{{ t('这里的改动只有你看得到；随时点顶部黄条里的「重置」回到初始数据。') }}</p>{% endif %}
+  </details>
+  {% endif %}
+</div>
+
+{# ---------- Zone 2 · KPI band ---------- #}
+<section class="kband" aria-labelledby="z2h"><div class="wrap">
+  <p class="eyebrow" id="z2h"><span class="zn">02</span>{{ t('核心指标') }}</p>
+  <div class="kstats">
+    <a class="kstat" href="{{ url('/mentions') }}">
+      <span class="v">{{ "{:,}".format(s.count) }}</span>
+      <span class="k">{{ t('提及量') }}</span>
+      <span class="s">{% if s.new_sources %}{{ new_src_note }}{% elif change is none %}{{ t('上一窗口无数据') }}{% else %}<span class="up">{{ '{:+.0%}'.format(change) }}</span> {{ t('较上一窗口') }}{% endif %}</span>
+      <span class="cal"><i class="sdot ok"></i>{{ t('实测') }} · n={{ s.count }}</span>
+      <span class="bar"><i style="width:{{ [s.count / (kmax or 1) * 100, 100]|min }}%"></i></span>
+    </a>
+    <a class="kstat{{ ' na' if s.negative_share is none }}" href="{{ url('/mentions', pol='neg') }}">
+      <span class="v">{% if s.negative_share is none %}—{% else %}{{ '{:.0f}'.format(s.negative_share * 100) }}<small>%</small>{% endif %}</span>
+      <span class="k">{{ t('负面占比') }}</span>
+      <span class="s">{{ s.sentiment_split.neg }} / {{ s.count }}</span>
+      <span class="cal"><i class="sdot wip"></i>{{ t('估算') }} · lexicon</span>
+      <span class="bar"><i style="width:{{ (s.negative_share or 0) * 100 }}%"></i></span>
+    </a>
+    <a class="kstat" href="{{ url('/events') }}">
+      <span class="v">{{ s.stories|length }}</span>
+      <span class="k">{{ t('活跃故事') }}</span>
+      <span class="s">{{ t('多来源聚合的故事簇') }}</span>
+      <span class="cal"><i class="sdot wip"></i>{{ t('估算') }} · cluster</span>
+      <span class="bar"><i style="width:{{ [s.stories|length / 6 * 100, 100]|min }}%"></i></span>
+    </a>
+    <a class="kstat" href="{{ url('/settings') }}">
+      <span class="v">{{ s.sources_in_window|length }}<small>/ {{ health|length }}</small></span>
+      <span class="k">{{ t('来源覆盖') }}</span>
+      <span class="s">{{ t('个来源有数据') }}</span>
+      <span class="cal"><i class="sdot ok"></i>{{ t('实测') }}</span>
+      <span class="bar"><i style="width:{{ (s.sources_in_window|length) / ((health|length) or 1) * 100 }}%"></i></span>
+    </a>
+  </div>
+</div></section>
+
+<div class="wrap">
+  {# ---------- Zone 3 · volume & sentiment ---------- #}
+  <section class="zone" aria-labelledby="z3h">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">03</span>{{ t('声量与情感走势') }}</p><h2 id="z3h">{{ headline_short }}</h2></div>
+      <span class="cal"><i class="sdot ok"></i>{{ t('实测') }} · <i class="sdot wip"></i>{{ t('估算') }}</span></div>
+    <div class="charts">
+      <div class="chart"><h3>{{ t('每日提及') }}</h3>{{ charts.volume|safe }}
+        {% if notes %}<ol class="notes">{% for a in notes %}<li><b>{{ loop.index }}</b> {{ a.day }} · {{ a.label }}</li>{% endfor %}</ol>{% endif %}
+        <form class="annot" method="post" action="/annotations/add">
+          <input type="hidden" name="back" value="{{ url('/', window=s.window, sub=sub_id, kw=kw) }}">
+          <input type="date" name="day" required aria-label="{{ t('日期') }}">
+          <input type="text" name="label" required maxlength="80" placeholder="{{ t('标注这一天（如：发布会）') }}" aria-label="{{ t('标注') }}">
+          <button class="cta-s ghost" type="submit">{{ t('标注') }}</button>
+        </form>
+      </div>
+      <div class="chart">
+        <h3>{{ t('情感分布') }}</h3>
+        {% set sp = s.sentiment_split %}
+        <div class="split" role="img" aria-label="{{ t('正面') }} {{ sp.pos }} · {{ t('中性') }} {{ sp.neu }} · {{ t('负面') }} {{ sp.neg }}">
+          {% if s.count %}<i class="p" style="width:{{ sp.pos / s.count * 100 }}%"></i><i class="u" style="width:{{ sp.neu / s.count * 100 }}%"></i><i class="n" style="width:{{ sp.neg / s.count * 100 }}%"></i>{% endif %}
+        </div>
+        <div class="splitnums">
+          {% for k, label, cls in (('pos','正面','pol-pos'),('neu','中性','pol-neu'),('neg','负面','pol-neg')) %}
+          <a href="{{ url('/mentions', pol=k) }}"><span class="{{ cls }}">{{ t(label) }}</span><b>{% if s.count %}{{ '{:.0f}%'.format(sp[k] / s.count * 100) }}{% else %}—{% endif %}</b><span class="dash">{{ sp[k] }}</span></a>
+          {% endfor %}
+        </div>
+        <h3 style="margin-top:20px">{{ t('每日平均情感（−1 到 +1，无提及的日子断线，不插值）') }}</h3>
+        {{ charts.sentiment|safe }}
+      </div>
+    </div>
+  </section>
+
+  {# ---------- Zone 4 + 5 · stories / source x sentiment ---------- #}
+  <section class="zone two" aria-label="{{ t('驱动故事') }}">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">04</span>{{ t('驱动故事') }}</p><h2>{{ t('按提及数排序的多来源故事簇') }}</h2></div>
+        <span class="cal"><i class="sdot wip"></i>{{ t('估算') }}</span></div>
+      {% if s.stories %}
+      <ol class="stories">
+        {% for c in s.stories %}
+        <li class="story">
+          <span class="rk{{ ' top' if loop.index <= 3 }}">{{ loop.index }}</span>
+          <div><b><a href="{{ c.first_url|safe_url }}" rel="noopener">{{ c.label }}</a></b>
+            <small>{{ c.size }} {{ t('条提及') }} · {{ t('负面') }} {% if c.neg_share >= 0.3 %}<span class="hot">{{ '{:.0%}'.format(c.neg_share) }}</span>{% else %}{{ '{:.0%}'.format(c.neg_share) }}{% endif %} · {{ t('首发') }} {{ c.first_source }}{% if c.sources|length > 1 %} · {{ c.sources|length }} {{ t('来源') }}{% endif %}</small></div>
+          {{ c.spark_svg|safe }}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="empty">{{ t('本窗口内没有 2 条以上的故事簇。') }}</p>{% endif %}
+      {% if s.stories_from %}<p class="note">{{ t('故事簇只看本窗口最新的') }} {{ s.stories_from[0] }} / {{ s.stories_from[1] }} {{ t('条提及，页面才能及时打开；判定和计数仍用全部提及。') }}</p>{% endif %}
+    </div>
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">05</span>{{ t('来源 × 情感') }}</p><h2>{{ t('来源') }}</h2></div></div>
+      <div class="tscroll"><table class="dt">
+        <thead><tr><th>{{ t('来源') }}</th><th class="num">n</th><th class="num">{{ t('占比') }}</th><th class="num">{{ t('负面') }}</th><th class="num">{{ t('均值') }}</th></tr></thead>
+        <tbody>
+        {% for r in cross %}
+        <tr><td><b>{{ r.source }}</b><span class="minibar"><i style="width:{{ r.share * 100 }}%"></i></span></td>
+          <td class="num">{{ r.count }}</td><td class="num">{{ '{:.0%}'.format(r.share) }}</td>
+          <td class="num">{{ r.neg }}</td><td class="num">{{ '{:+.2f}'.format(r.mean) }}</td></tr>
+        {% else %}<tr><td colspan="5" class="dash">—</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+  </section>
+
+  {# ---------- Zone 6 · data health ---------- #}
+  <section class="zone" aria-labelledby="z6h">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">06</span>{{ t('数据健康') }}</p><h2 id="z6h">{{ t('数据源') }}</h2></div></div>
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('来源') }}</th><th>{{ t('状态') }}</th><th>{{ t('最近入库') }}</th><th class="num">{{ t('窗口内') }}</th><th class="num">{{ t('累计') }}</th></tr></thead>
+      <tbody>
+      {% for h in health %}
+      <tr><td><b>{{ h.source }}</b></td>
+        <td><span class="st"><i class="sdot {{ h.status }}"></i>{{ t(status_words[h.status]) }}</span></td>
+        <td>{{ ago(h.age_hours) }}</td><td class="num">{{ h.in_window }}</td><td class="num">{{ h.total }}</td></tr>
+      {% else %}<tr><td colspan="5" class="dash">—</td></tr>{% endfor %}
+      </tbody></table></div>
+  </section>
+
+  {# ---------- Zone 7 · caliber & assumptions ---------- #}
+  <details class="zone">
+    <summary><div><p class="eyebrow"><span class="zn">07</span>{{ t('口径与假设') }}</p><h2>{{ t('判定规则') }} · {{ t('证据质量分构成') }}</h2></div></summary>
+    <div class="body">
+      <div class="tscroll"><table class="dt">
+        <thead><tr><th>{{ t('条件') }}</th><th>{{ t('结果') }}</th></tr></thead>
+        <tbody>
+          <tr><td>n &lt; {{ rules.min_sample }}</td><td>{{ t('数据不足') }}</td></tr>
+          <tr><td>{{ t('提及量') }} ≥ {{ rules.alert_ratio }}× {{ t('基线') }} &amp; {{ t('负面占比') }} ≥ {{ '{:.0%}'.format(rules.alert_neg) }}</td><td>{{ t('告急') }}</td></tr>
+          <tr><td>≥ {{ rules.elevated_ratio }}× {{ t('基线') }} | {{ t('负面占比') }} ≥ {{ '{:.0%}'.format(rules.elevated_neg) }}</td><td>{{ t('升温') }}</td></tr>
+          <tr><td>≥ {{ rules.watch_ratio }}× {{ t('基线') }} | {{ t('负面占比') }} ≥ {{ '{:.0%}'.format(rules.watch_neg) }}</td><td>{{ t('关注') }}</td></tr>
+          <tr><td>—</td><td>{{ t('平稳') }}</td></tr>
+          <tr><td colspan="2" class="dash">{{ baseline_note }}</td></tr>
+        </tbody></table></div>
+      <div class="tscroll"><table class="dt">
+        <thead><tr><th>{{ t('项') }}</th><th class="num">{{ t('得分') }}</th></tr></thead>
+        <tbody>
+        {% for key, got, mx in s.confidence_parts %}
+          <tr><td>{{ t(key) if lang == 'en' else quality_zh[key] }}</td><td class="num">{{ got }} / {{ mx }}</td></tr>
+        {% endfor %}
+          <tr><td><b>{{ t('证据质量') }}</b></td><td class="num"><b>{{ s.confidence }} / 100</b></td></tr>
+        </tbody></table></div>
+    </div>
+  </details>
+</div>
+{% endblock %}

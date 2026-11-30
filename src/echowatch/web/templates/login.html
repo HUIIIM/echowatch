@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ t('登录') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">EchoWatch</p>
+    <h1>{{ t('登录') }}</h1>
+  </div>
+  {% if auth_on %}
+  <form class="form" method="post" action="/login" style="max-width:420px">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if accounts_on %}<label>{{ t('邮箱') }}<input type="email" name="email" autofocus autocomplete="username"{% if not shared_on %} required{% endif %}></label>{% endif %}
+    <label>{{ t('密码') }}<input type="password" name="password" required{% if not accounts_on %} autofocus{% endif %} autocomplete="current-password"></label>
+    {% if error == 'locked' %}<p class="pol-neg">{{ t('失败次数过多，已暂时锁定 15 分钟。忘记密码请联系管理员重置。') }}</p>
+    {% elif error %}<p class="pol-neg">{{ t('邮箱或密码不正确。') if accounts_on else t('密码不正确。') }}</p>{% endif %}
+    <button class="cta-s" type="submit">{{ t('登录') }}</button>
+    <p class="note">{% if accounts_on %}{{ t('用你的账号登录；会话 12 小时有效。') }}{% if shared_on %} {{ t('邮箱留空则使用共享密码（ECHOWATCH_PASSWORD）。') }}{% endif %}{% else %}{{ t('密码由 ECHOWATCH_PASSWORD 设置；会话 12 小时有效。') }}{% endif %}</p>
+  </form>
+  {% else %}
+  <p class="empty">{{ t('未开启登录：设置 ECHOWATCH_PASSWORD 后重启即可要求登录。') }} <a href="{{ url('/') }}">{{ t('态势') }} →</a></p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t('订阅') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('订阅') }} · {{ t('查询构建器') }}</p>
+    <h1>{{ t('你在盯什么') }}</h1>
+    <p class="lede">{{ t('每个订阅是一个结构化查询：任一命中词、必须同时包含、排除词、来源。保存前先看近 7 天命中预览。') }}</p>
+  </div>
+
+  <section class="zone two">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">01</span>{{ t('已有订阅') }}</p><h2>{{ table|length }}</h2></div></div>
+      {% if table %}
+      <div class="tscroll"><table class="dt">
+        <thead><tr><th>{{ t('名称') }}</th><th>{{ t('查询') }}</th><th class="num">7d</th><th>24h</th><th></th></tr></thead>
+        <tbody>{% for row in table %}{% set sb = row.sub %}
+          <tr><td><b><a href="{{ url('/', sub=sb.id) }}">{{ sb.name }}</a></b></td>
+            <td class="qchips">
+              {% for x in sb.any_terms %}<span class="tagchip">{{ x }}</span>{% endfor %}
+              {% for x in sb.all_terms %}<span class="tagchip must">+{{ x }}</span>{% endfor %}
+              {% for x in sb.exclude_terms %}<span class="tagchip ex">−{{ x }}</span>{% endfor %}
+              {% if sb.sources %}<span class="dash">@ {{ sb.sources|join(', ') }}</span>{% endif %}</td>
+            <td class="num">{{ row.week }}</td>
+            <td><span class="st"><i class="sdot {{ {'calm':'ok','watch':'plan','elevated':'wip','alert':'neg','na':'plan'}[row.verdict] }}"></i>{{ t(verdict_words[row.verdict]) }}</span></td>
+            <td class="acts2"><a class="chip" href="{{ url('/subscriptions', edit=sb.id) }}">{{ t('编辑') }}</a>
+              <form method="post" action="/subscriptions/delete" data-confirm="{{ t('删除这个订阅和它的预警规则？') }}"><input type="hidden" name="id" value="{{ sb.id }}"><button class="chip" type="submit">{{ t('删除') }}</button></form></td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<p class="empty">{{ t('还没有订阅：在右边建第一个（例如你的品牌名，再建一个竞品）。') }}</p>{% endif %}
+    </div>
+
+    <form class="form" method="get" action="/subscriptions" id="qb">
+      <p class="eyebrow">{{ t('编辑订阅') if editing else t('新建订阅') }}</p>
+      {% if lang == 'en' %}<input type="hidden" name="lang" value="en">{% endif %}
+      {% if draft.id %}<input type="hidden" name="edit" value="{{ draft.id }}"><input type="hidden" name="id" value="{{ draft.id }}">{% endif %}
+      <label>{{ t('名称') }}<input name="name" required maxlength="60" value="{{ draft.name }}"></label>
+      <label>{{ t('任一命中（逗号分隔）') }}<textarea name="any_terms" rows="2" placeholder="Acme, Acme AI, acme.com">{{ draft.any_terms|join(', ') }}</textarea></label>
+      <label>{{ t('必须同时包含') }}<input name="all_terms" value="{{ draft.all_terms|join(', ') }}" placeholder="{{ t('可留空') }}"></label>
+      <label>{{ t('排除词') }}<input name="exclude_terms" value="{{ draft.exclude_terms|join(', ') }}" placeholder="acme anvil, roadrunner"></label>
+      <fieldset><legend>{{ t('来源（不选＝全部）') }}</legend>
+        {% for src in all_sources %}<label class="check"><input type="checkbox" name="src_{{ src }}" value="{{ src }}"{% if src in draft.sources %} checked{% endif %}> {{ src }}</label>{% endfor %}
+      </fieldset>
+      <div class="vacts">
+        <button class="cta-s ghost" type="submit" name="preview" value="1">{{ t('预览命中') }}</button>
+        <button class="cta-s" type="submit" formmethod="post" formaction="/subscriptions/save">{{ t('保存') }}</button>
+      </div>
+      {% if preview %}
+      <div class="preview">
+        <p class="eyebrow">{{ t('近 7 天命中预览') }}</p>
+        <p class="pv"><b>{{ preview.count }}</b> {{ t('条命中') }}{% if preview.excluded %} · {{ t('排除词拦下') }} {{ preview.excluded }}{% endif %}</p>
+        <ol>{% for smp in preview.samples %}<li><a href="{{ smp.url|safe_url }}" rel="noopener noreferrer">{{ smp.title|safe }}</a> <span class="dash">{{ smp.source }}</span></li>{% else %}<li class="dash">{{ t('没有命中：放宽一下任一命中词？') }}</li>{% endfor %}</ol>
+      </div>
+      {% endif %}
+    </form>
+  </section>
+</div>
+{% endblock %}

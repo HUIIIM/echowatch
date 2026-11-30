@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ t('AI 答案') }}{% endblock %}
+{% block alert %}
+<div class="alert" role="note"><div class="wrap">
+  <span class="cal"><i class="sdot wip"></i>{{ t('估算') }}</span>
+  <span>{{ t('模型回答，非事实。单独存储，不计入提及量、突增或预警。') }}</span>
+</div></div>
+{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('AI 答案') }} · {{ t('AI 答案可见度') }}</p>
+    <h1>{{ t('模型怎么介绍你') }}</h1>
+    <p class="lede">{{ t('用固定问题定期询问模型，存成按天的快照：措辞固定，今天和下个月可以直接对比。') }}</p>
+  </div>
+
+  <form class="filters" method="post" action="/ai/run">
+    <label class="qlabel" for="aiscope">{{ t('范围') }}</label>
+    <select id="aiscope" name="scope">{% for sc in scopes %}<option value="{{ sc }}"{% if sc == scope %} selected{% endif %}>{{ sc }}</option>{% endfor %}</select>
+    <button class="cta-s" type="submit"{% if not llm or not scopes %} disabled{% endif %}>{{ t('立即采集快照') }}</button>
+    <span class="cal"><i class="sdot {{ 'ok' if llm else 'plan' }}"></i>{{ model if llm else t('未配置 LLM key') }}</span>
+  </form>
+  {% if scopes %}
+  <div class="scope">
+    <nav class="qtabs" aria-label="{{ t('范围') }}">
+      {% for sc in scopes %}<a href="{{ url('/ai', scope=sc) }}"{% if sc == scope %} aria-current="true"{% endif %}>{{ sc }}</a>{% endfor %}
+    </nav>
+  </div>
+  {% endif %}
+
+  {% if latest %}
+  <section class="zone two">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">01</span>{{ t('认知差') }}</p>
+        <h2>{% if gap %}{{ '{:+.2f}'.format(gap.delta) }}{% else %}—{% endif %}</h2></div>
+        <span class="cal"><i class="sdot wip"></i>{{ t('估算') }}</span></div>
+      {% if gap %}
+      <p class="lede">{{ t('模型回答的平均情感') }} <b>{{ '{:+.2f}'.format(gap.model) }}</b> · {{ t('真实提及（30d）') }} <b>{{ '{:+.2f}'.format(gap.people) }}</b>, n={{ gap.n }}</p>
+      <p class="note">{{ t('认知差＝模型说法减去人们的说法。为正：模型比舆论更正面；为负：模型在放大负面。') }}</p>
+      {% else %}<p class="note">{{ t('这个范围还没有对应的订阅或近 30 天提及，认知差显示为 —。') }}</p>{% endif %}
+    </div>
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">02</span>{{ t('历次快照') }}</p><h2>{{ history|length }}</h2></div></div>
+      <table class="dt"><thead><tr><th>{{ t('日期') }}</th><th class="num">{{ t('均值') }}</th><th class="num">{{ t('替代品排名') }}</th></tr></thead>
+        <tbody>{% for h in history|reverse %}<tr><td>{{ h.day }}</td><td class="num">{{ '{:+.2f}'.format(h.mean) }}</td>
+          <td class="num">{% if h.rank %}#{{ h.rank }}{% else %}<span class="pol-neg">{{ t('未出现') }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+    </div>
+  </section>
+
+  <section class="zone">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">03</span>{{ latest_day }} · {{ latest|map(attribute='model')|unique|join(', ') }}</p><h2>{{ t('最新回答') }}</h2></div></div>
+    <ol class="answers">
+      {% for a in latest %}
+      <li>
+        <p class="eyebrow">{{ t(prompt_words[a.prompt_key]) }} · <span class="dash">{{ a.model }}</span></p>
+        <p class="q">{{ a.question }}</p>
+        <blockquote>{{ a.answer }}</blockquote>
+        <p class="meta">{{ t('情感分') }} <span class="pol-{{ 'pos' if a.score > 0 else ('neg' if a.score < 0 else 'neu') }}">{{ '{:+.2f}'.format(a.score) }}</span>
+          · {{ t('提到本品牌') }}{{ colon }}{{ t('是') if a.mentions_scope else t('否') }}
+          {% if a.prompt_key == 'alternatives' %} · {{ t('替代品排名') }}{{ colon }}{% if a.rank_in_alternatives %}#{{ a.rank_in_alternatives }}{% else %}{{ t('未出现') }}{% endif %}{% endif %}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% else %}
+  <section class="zone">
+    <p class="empty">{% if llm %}{{ t('还没有快照。运行下面的命令采集第一份：') }}{% else %}{{ t('未配置 LLM key：设置 ECHOWATCH_LLM_API_KEY 后运行下面的命令。没有 key 时不会编造回答。') }}{% endif %}</p>
+    <pre class="cfg">listen ai-answers --scope "{{ scope or 'YourBrand' }}"</pre>
+    <p class="note">{{ t('固定问题') }}{{ colon }}{% for k, q in prompts %}<br>· {{ q.format(scope=scope or 'YourBrand') }}{% endfor %}</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t('简报') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('简报') }}</p>
+    <h1>{{ t('已生成简报') }}</h1>
+    <p class="lede">{{ t('页面原样打印即一页纸态势单。') }}</p>
+  </div>
+  <form class="filters" method="post" action="/briefs/generate">
+    <label class="qlabel" for="bk">{{ t('关键词') }}</label>
+    <input id="bk" name="keyword" list="bsubs" required maxlength="80" placeholder="{{ t('如：Claude') if demo else 'Acme' }}">
+    <datalist id="bsubs">{% for sb in subs %}{% for x in sb.any_terms[:1] %}<option value="{{ x }}">{% endfor %}{% endfor %}</datalist>
+    <select name="period" aria-label="{{ t('时间窗') }}"><option>24h</option><option selected>7d</option><option>30d</option></select>
+    <select name="format" aria-label="{{ t('格式') }}"><option value="html">HTML</option><option value="md">Markdown</option></select>
+    <button class="cta-s" type="submit">{{ t('生成简报') }}</button>
+  </form>
+  <section class="zone">
+    {% if briefs %}
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('文件') }}</th><th>{{ t('格式') }}</th><th class="num">{{ t('大小') }}</th><th>{{ t('生成时间') }}</th><th></th></tr></thead>
+      <tbody>{% for b in briefs %}
+        <tr><td><b><a href="/briefs/file/{{ b.name|urlencode }}" target="_blank" rel="noopener">{{ b.name }}</a></b></td><td>{{ b.format }}</td><td class="num">{{ '{:,}'.format(b.size_bytes) }} B</td><td>{{ when(b.modified_at) }}</td>
+          <td class="acts-cell"><a class="chip" href="/briefs/file/{{ b.name|urlencode }}" target="_blank" rel="noopener">{{ t('打开') }}</a>
+            <a class="chip" href="/briefs/file/{{ b.name|urlencode }}?download=1">{{ t('下载') }}</a></td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}
+    <p class="empty">{{ t('还没有简报。在上面选好关键词和时间窗，点「生成简报」即可；MCP generate_brief 和 CLI echowatch brief 生成的也会出现在这里。') }}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

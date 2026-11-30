@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite3
+data/
+.env
+.DS_Store
+
+# Third-party reference material (yuqing manual) — local archive only, never publish
+docs/assets/ui-reference/manual-imgs/
+docs/assets/ui-reference/manual-product-v1.0.pdf
+
+# build outputs
+build/
+dist/
+.ruff_cache/
+backups/
+briefs/
+deploy/vercel/demo.db
+deploy/vercel/pydeps/

@@ -1,0 +1,17 @@
+EchoWatch
+Copyright (c) 2026 vertciti
+Licensed under the MIT License (see LICENSE).
+
+This product bundles third-party material:
+
+  Nunito Sans (latin and latin-ext subsets, variable), vendored with the vertciti DNA stylesheet
+    src/echowatch/web/static/dna/fonts/nunito-sans-latin.woff2, nunito-sans-latin-ext.woff2 (licence: dna/fonts/OFL.txt)
+    Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)
+    SIL Open Font License, Version 1.1 - https://openfontlicense.org
+
+Optional runtime dependencies (installed separately, not bundled) are listed in pyproject.toml
+under [project.optional-dependencies] and carry their own licenses.
+
+EchoWatch is a clean-room implementation: product research informed its design, but no code,
+text or assets from other products are included. Third-party UI screenshots under
+docs/assets/ui-reference/ are reference material for design research (see SOURCES.md there).

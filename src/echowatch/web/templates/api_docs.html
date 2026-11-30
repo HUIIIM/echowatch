@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}API{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">API · v1</p>
+    <h1>{{ t('接口文档') }}</h1>
+    <p class="lede">{{ t('仪表盘能看到、能做的，脚本和 agent 都能通过 REST API 完成；数字与页面同一口径。') }}</p>
+  </div>
+
+  <section class="zone two">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">01</span>{{ t('认证') }}</p><h2>{{ t('个人 API 令牌') }}</h2></div></div>
+      <p>{{ t('在「设置 → API 令牌」创建令牌，然后放进请求头：') }}</p>
+      <pre class="cfg">curl -H "Authorization: Bearer ew_…" \
+  "{{ '{origin}' }}/api/v1/situation?subscription=Acme&amp;window=24h"</pre>
+      <p class="note">{{ t('只读令牌只能调用 GET；读写令牌最多拥有其主人的角色。未开启账号的本机单用户安装无需令牌。') }}</p>
+    </div>
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">02</span>{{ t('约定') }}</p><h2>JSON</h2></div></div>
+      <ul class="plain">
+        <li>{{ t('时间一律为 ISO-8601 UTC。') }}</li>
+        <li>{{ t('列表返回 {"data": [...], "page", "per_page", "total"}；每页最多') }} {{ max_per_page }}。</li>
+        <li>{{ t('错误返回 {"error": {"code", "message"}} 与 4xx 状态码。') }}</li>
+        <li>{{ t('提及用 item key 寻址："<来源>:<外部 id>"。') }}</li>
+      </ul>
+      <p><a class="cta-s ghost" href="/api/v1/openapi.json">OpenAPI 3.1 JSON</a></p>
+    </div>
+  </section>
+
+  <section class="zone">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">03</span>{{ t('端点') }}</p><h2>{{ routes|length }} {{ t('个端点') }}</h2></div></div>
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('方法') }}</th><th>{{ t('路径') }}</th><th>{{ t('说明') }}</th><th>{{ t('最低角色') }}</th></tr></thead>
+      <tbody>{% for r in routes %}
+        <tr><td><code>{{ r.method }}</code></td><td><code>{{ r.path }}</code></td>
+          <td>{{ r.summary }}{% if r.query %}<br><span class="dash">{% for n, d in r.query %}<code>{{ n }}</code> {{ d }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
+            {% if r.body %}<br><span class="dash">body: <code>{{ r.body }}</code></span>{% endif %}</td>
+          <td>{{ t(role_words[r.role]) }}</td></tr>
+      {% endfor %}</tbody></table></div>
+  </section>
+</div>
+{% endblock %}

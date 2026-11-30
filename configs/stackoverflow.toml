@@ -1,0 +1,14 @@
+# Stack Overflow questions via the Stack Exchange API. No key (300 requests/day per IP).
+name = "stackoverflow"
+type = "json_api"
+url_template = "https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=creation&q={keyword}&site=stackoverflow&pagesize=50"
+items_path = "items"
+cadence_minutes = 240
+
+[fields]
+id = "question_id"
+title = "title"
+url = "link"
+author = "owner.display_name"
+text = "title"
+published = "creation_date"

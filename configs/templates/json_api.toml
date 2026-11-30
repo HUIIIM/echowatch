@@ -1,0 +1,18 @@
+# Template: JSON API source (shape shown: Hacker News via Algolia).
+# Copy to configs/<your-source>.toml, change name + url_template + paths.
+# Field values are dotted paths into each result object; items_path is
+# the dotted path to the result array in the response.
+
+name = "my-json-api"
+type = "json_api"
+url_template = "https://hn.algolia.com/api/v1/search?query={keyword}&tags=story&hitsPerPage=50"
+items_path = "hits"            # "" if the response root is the array itself
+cadence_minutes = 60
+
+[fields]
+id = "objectID"
+title = "title"
+url = "url"
+author = "author"
+text = "story_text"
+published = "created_at"       # epoch seconds, epoch ms, or ISO 8601

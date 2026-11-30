@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ t('预警') }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <p class="eyebrow">{{ t('预警') }} · 24h</p>
+    <h1>{{ t('值守板') }}</h1>
+    <p class="lede">{{ t('预警级别就是态势判定（关注 < 升温 < 告急），与首页同一套阈值、同一个事实源。') }}</p>
+  </div>
+
+  <section class="zone" aria-labelledby="a1">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">01</span>{{ t('当前级别') }}</p><h2 id="a1">{{ t('各范围 24 小时判定') }}</h2></div>
+      <form method="post" action="/alerts/check"><button class="cta-s" type="submit">{{ t('立即检查并推送') }}</button></form></div>
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('范围') }}</th><th>{{ t('态势判定') }}</th><th class="num">n</th><th class="num">{{ t('负面占比') }}</th><th class="num">{{ t('倍数') }}</th><th class="num">{{ t('证据质量') }}</th></tr></thead>
+      <tbody>{% for b in board %}{% set s = b.situation %}
+        <tr><td><b><a href="{{ url('/', sub=b.subscription_id, window='24h') }}">{{ t('全部提及') if b.subscription_id is none else b.scope }}</a></b></td>
+          <td><span class="st"><i class="sdot {{ {'calm':'ok','watch':'plan','elevated':'wip','alert':'neg','na':'plan'}[s.verdict] }}"></i>{{ t(verdict_words[s.verdict]) }}</span></td>
+          <td class="num">{{ s.count }}</td>
+          <td class="num">{% if s.negative_share is none %}—{% else %}{{ '{:.0%}'.format(s.negative_share) }}{% endif %}</td>
+          <td class="num">{% if s.volume_ratio is none %}—{% else %}{{ '{:.1f}'.format(s.volume_ratio) }}×{% endif %}</td>
+          <td class="num">{{ s.confidence }}</td></tr>
+      {% endfor %}</tbody></table></div>
+  </section>
+
+  <section class="zone two" aria-labelledby="a2">
+    <div>
+      <div class="zhead"><div><p class="eyebrow"><span class="zn">02</span>{{ t('推送规则') }}</p><h2 id="a2">{{ rules|length }} {{ t('条规则') }}</h2></div></div>
+      {% if rules %}
+      <div class="tscroll"><table class="dt">
+        <thead><tr><th>{{ t('范围') }}</th><th>{{ t('最低级别') }}</th><th>{{ t('通道') }}</th><th>{{ t('免打扰') }}</th><th></th></tr></thead>
+        <tbody>{% for r in rules %}
+          <tr><td><b>{{ t('全部提及') if r.subscription_id is none else sub_names.get(r.subscription_id, '#' ~ r.subscription_id) }}</b>{% if not r.enabled %} <span class="dash">({{ t('停用') }})</span>{% endif %}</td>
+            <td>{{ t(verdict_words[r.min_level]) }}</td>
+            <td>{% if r.webhook_url %}{{ channel_names.get(r.payload_format, r.payload_format) }}{% if r.secret %} · {{ t('已签名') }}{% endif %}{% else %}<span class="dash">{{ t('仅站内') }}</span>{% endif %}</td>
+            <td>{% if r.quiet_start is not none and r.quiet_end is not none %}{{ '%02d:00' % r.quiet_start }}–{{ '%02d:00' % r.quiet_end }} (UTC{{ '%+g' % r.tz_offset_hours }}){% else %}—{% endif %}{% if r.weekend_mute %} · {{ t('周末静音') }}{% endif %}</td>
+            <td class="acts-cell"><a class="chip" href="{{ url('/alerts', backtest=r.id) }}#replay">{{ t('试运行 30 天') }}</a>
+              {% if r.webhook_url %}<form method="post" action="/alerts/rules/test"><input type="hidden" name="id" value="{{ r.id }}"><button class="chip" type="submit">{{ t('发送测试') }}</button></form>{% endif %}
+              <form method="post" action="/alerts/rules/delete"><input type="hidden" name="id" value="{{ r.id }}"><button class="chip" type="submit">{{ t('删除') }}</button></form></td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<p class="empty">{{ t('还没有规则：下面新建一条，判定达到级别时推送摘要。') }}</p>{% endif %}
+    </div>
+    <form class="form" method="post" action="/alerts/rules/save">
+      <p class="eyebrow">{{ t('新建规则') }}</p>
+      <label>{{ t('范围') }}<select name="subscription_id"><option value="">{{ t('全部提及') }}</option>
+        {% for sb in subs %}<option value="{{ sb.id }}">{{ sb.name }}</option>{% endfor %}</select></label>
+      <label>{{ t('最低级别') }}<select name="min_level">{% for lv in levels %}<option value="{{ lv }}"{% if lv == 'elevated' %} selected{% endif %}>{{ t(verdict_words[lv]) }}</option>{% endfor %}</select></label>
+      <label>{{ t('推送地址') }}<input name="webhook_url" type="text" inputmode="url" autocomplete="off" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/… · mailto:ops@example.com"></label>
+      <label>{{ t('通道') }}<select name="payload_format">
+        <option value="auto" selected>{{ t('按地址自动识别') }}</option>
+        {% for key, name in channel_names.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}
+      </select></label>
+      <label>{{ t('签名密钥（飞书 / 钉钉，可选）') }}<input name="secret" type="password" autocomplete="off" placeholder="SEC…"></label>
+      {% if not smtp_on %}<p class="note">{{ t('邮件通道需要先设置 ECHOWATCH_SMTP_HOST 等环境变量，见配置文档。') }}</p>{% endif %}
+      <div class="row3">
+        <label>{{ t('免打扰开始（时）') }}<input name="quiet_start" type="number" min="0" max="23" placeholder="22"></label>
+        <label>{{ t('结束（时）') }}<input name="quiet_end" type="number" min="0" max="23" placeholder="7"></label>
+        <label>{{ t('UTC 偏移') }}<input name="tz_offset_hours" type="number" step="0.5" min="-12" max="14" value="0"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="weekend_mute" value="1"> {{ t('周末静音') }}</label>
+      <button class="cta-s" type="submit">{{ t('保存规则') }}</button>
+      <p class="note">{{ t('同一规则 12 小时内同级或更低级别只推一次；免打扰时段内只记录不推送。推送内容是摘要：级别、判定依据、前三个驱动故事和链接。') }}</p>
+      <p class="note">{{ t('保存后点规则旁的「发送测试」，立刻确认通道是否打通。') }}</p>
+    </form>
+  </section>
+
+  {% if replay %}{% set rp = replay %}
+  <section class="zone" id="replay" aria-labelledby="ar">
+    <div class="zhead"><div><p class="eyebrow">{{ t('试运行') }} · {{ t('不推送、不记录') }}</p>
+      <h2 id="ar">{{ t('全部提及') if rp.rule.subscription_id is none else rp.scope }} · {{ t('最低级别') }} {{ t(verdict_words[rp.rule.min_level]) }}</h2></div></div>
+    <p class="lede">{{ t('过去') }} {{ rp.days }} {{ t('天每小时检查一次（共') }} {{ rp.checks }} {{ t('次），这条规则会推送') }} <b>{{ rp.fires|length }}</b> {{ t('次') }}{% if rp.fires %}（{% for lv in levels|reverse %}{% if rp.by_level[lv] %}{{ t(verdict_words[lv]) }} {{ rp.by_level[lv] }}{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}）{% endif %}{{ colon }}{{ t('另有') }} {{ rp.deduped }} {{ t('次因 12 小时内已推过同级而合并') }}，{{ rp.held }} {{ t('次落在免打扰时段只记录。') }}</p>
+    <ol class="daystrip" aria-label="{{ t('每天最高级别') }}">{% for d in rp.day_levels %}<li class="lv-{{ d.level }}" title="{{ d.day }} · {{ t(verdict_words[d.level]) }}"><span>{{ d.day[8:] }}</span></li>{% endfor %}</ol>
+    <p class="note">{{ t('色块是每天的最高判定：灰＝数据不足，白＝平稳，黄＝关注，橙＝升温，红＝告急。每次检查只用当时已经发布的提及，不会“事后诸葛”。') }}</p>
+    {% if rp.fires %}
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('会推送的时间') }}</th><th>{{ t('级别') }}</th><th class="num">n</th><th>{{ t('判定依据') }}</th></tr></thead>
+      <tbody>{% for f in rp.fires %}<tr><td>{{ f.when }}</td><td>{{ t(verdict_words[f.level]) }}</td><td class="num">{{ f.count }}</td><td class="dash">{{ f.why|join(' ') }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">{{ t('过去 30 天这条规则一次都不会推送。想更敏感，可以把最低级别调低。') }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="zone" aria-labelledby="a3">
+    <div class="zhead"><div><p class="eyebrow"><span class="zn">03</span>{{ t('推送日志') }}</p><h2 id="a3">{{ t('每次评估的结果和原因') }}</h2></div></div>
+    {% if log %}
+    <div class="tscroll"><table class="dt">
+      <thead><tr><th>{{ t('时间') }}</th><th>{{ t('范围') }}</th><th>{{ t('级别') }}</th><th>{{ t('结果') }}</th><th>{{ t('详情') }}</th></tr></thead>
+      <tbody>{% for e in log %}
+        <tr><td>{{ when(e.fired_at) }}</td><td>{{ e.scope }}</td><td>{{ t(verdict_words.get(e.level, e.level)) }}</td>
+          <td><span class="st"><i class="sdot {{ 'ok' if e.outcome in ('delivered', 'test_ok') else ('neg' if e.outcome in ('failed', 'test_failed') else 'plan') }}"></i>{{ t(outcome_words.get(e.outcome, e.outcome)) }}</span></td>
+          <td class="dash">{{ e.detail }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">{{ t('还没有评估记录。') }}</p>{% endif %}
+    <p class="note">{{ t('打开「数据源」页的自动采集后，每轮采集完都会自动检查预警，不需要另配 cron。') }} CLI: <code>echowatch alerts check</code></p>
+  </section>
+</div>
+{% endblock %}

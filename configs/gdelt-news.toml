@@ -1,0 +1,21 @@
+# Live GDELT source, instantiated from configs/templates/gdelt.toml.
+# The name is "gdelt-news" (not "gdelt") on purpose: a code collector
+# named "gdelt" already exists and code sources shadow config sources
+# of the same name in the CLI.
+# GDELT DOC 2.0 API: global news index, no key required. Articles carry
+# no body text via this API, so text falls back to the headline;
+# seendate is GDELT's %Y%m%dT%H%M%SZ timestamp, parsed natively.
+
+name = "gdelt-news"
+type = "json_api"
+url_template = "https://api.gdeltproject.org/api/v2/doc/doc?query={keyword}&mode=ArtList&format=json&maxrecords=75&sort=DateDesc"
+items_path = "articles"
+cadence_minutes = 240
+
+[fields]
+id = "url"
+title = "title"
+url = "url"
+author = "domain"
+text = "title"
+published = "seendate"

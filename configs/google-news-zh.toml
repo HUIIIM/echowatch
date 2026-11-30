@@ -1,0 +1,13 @@
+# Google News search (RSS), Chinese edition: Chinese-language publishers. No key. Server-side keyword search across Google News publishers.
+name = "google-news-zh"
+type = "rss"
+url_template = "https://news.google.com/rss/search?q={keyword}&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
+cadence_minutes = 60
+
+[fields]
+id = "guid"
+title = "title"
+url = "link"
+author = "source"
+text = "title"
+published = "pubDate"

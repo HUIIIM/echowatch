@@ -1,0 +1,25 @@
+# Render Blueprint: an always-on, live-collecting public demo (read-only, no sign-in).
+# https://render.com/docs/blueprint-spec
+#
+# Optional and paid (starter plan). The current public demo needs neither: it is a static
+# snapshot on Netlify's free tier (deploy/static/export.py, see docs/operations.md).
+#
+# Private installs do not need this file: use docker compose (docs/operations.md).
+services:
+  - type: web
+    name: echowatch-demo
+    runtime: docker
+    plan: starter            # always on; the free plan sleeps and loses its data on wake
+    region: singapore        # closest Render region to users in China and Southeast Asia
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./Dockerfile
+    dockerCommand: /app/deploy/demo-start.sh
+    healthCheckPath: /healthz
+    envVars:
+      - key: ECHOWATCH_DEMO
+        value: "1"
+      - key: ECHOWATCH_TZ
+        value: Asia/Shanghai
+      - key: ECHOWATCH_SESSION_SECRET   # also salts author pseudonyms
+        generateValue: true

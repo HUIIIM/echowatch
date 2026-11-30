@@ -1,0 +1,14 @@
+# Lemmy (federated Reddit alternative) post search on lemmy.world. No key.
+name = "lemmy"
+type = "json_api"
+url_template = "https://lemmy.world/api/v3/search?q={keyword}&type_=Posts&sort=New&limit=50"
+items_path = "posts"
+cadence_minutes = 120
+
+[fields]
+id = "post.ap_id"
+title = "post.name"
+url = "post.ap_id"
+author = "creator.name"
+text = "post.body"
+published = "post.published"

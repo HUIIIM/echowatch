@@ -1,0 +1,13 @@
+# arXiv papers (Atom API), newest first. No key.
+name = "arxiv"
+type = "rss"
+url_template = "https://export.arxiv.org/api/query?search_query=all:{keyword}&sortBy=submittedDate&sortOrder=descending&max_results=50"
+cadence_minutes = 720
+
+[fields]
+id = "id"
+title = "title"
+url = "id"
+author = "name"
+text = "summary"
+published = "published"

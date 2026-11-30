@@ -1,0 +1,21 @@
+name: Source request
+description: Ask for a new data source.
+labels: ["source", "triage"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source (site, platform or feed)
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Access
+      options: [Public RSS/Atom feed, Public JSON API (no key), API with key, HTML pages only, Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: URL examples, terms of use, volume expectations

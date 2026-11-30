@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="{{ 'en' if lang == 'en' else 'zh-CN' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{{ t('态势') }}{% endblock %} · EchoWatch</title>
+<meta name="description" content="EchoWatch — {{ t('开源舆情监听 · 自部署') }}">
+<link rel="preload" href="/static/dna/fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+{# vertciti DNA (vendored from HUIIIM/.github design/dist, never edited here), then EchoWatch's own layer #}
+<link rel="stylesheet" href="/static/dna/dna.css">
+<link rel="stylesheet" href="/static/ew.css">
+</head>
+<body data-kb-help-title="{{ t('键盘快捷键') }}" data-kb-search="{{ t('搜索提及') }}" data-kb-help="{{ t('快捷键一览') }}" data-kb-palette="{{ t('指令面板') }}" data-kb-palette-filter="{{ t('输入以筛选') }}" data-kb-close="{{ t('关闭') }}" data-kb-go="{{ t('前往') }}">
+<a class="skip" href="#main">{{ t('跳到正文') }}</a>
+
+{# utility bar: family links left (vertciti.com pattern), status + language right #}
+<div class="utility"><div class="wrap">
+  <nav aria-label="vertciti">
+    <a href="https://vertciti.com">vertciti</a>
+    <a href="{{ url('/') }}" aria-current="page">EchoWatch</a>
+    <a href="https://github.com/HUIIIM/echowatch">GitHub</a>
+  </nav>
+  <div class="right">
+    <span class="stamp">{{ t('数据更新') }} {{ stamp }}</span>
+    <span class="mcp"><i class="sdot ok" style="margin-top:0"></i>{{ t('MCP 7 工具') }}</span>
+    {% if me and me.user %}<span class="who" title="{{ t('角色') }}{{ colon }}{{ t(role_words[me.role]) }}">{{ me.user.email if me.user.id else t('共享密码') }} · {{ t(role_words[me.role]) }}</span>
+    <form method="post" action="/logout" class="inline-form"><button type="submit" class="linkbtn">{{ t('退出') }}</button></form>{% endif %}
+    <a href="{{ lang_url }}" hreflang="{{ 'zh-CN' if lang == 'en' else 'en' }}">{{ '中文' if lang == 'en' else 'English' }}</a>
+  </div>
+</div></div>
+
+<header class="site"><div class="wrap hbar">
+  <a class="logo" href="{{ url('/') }}" aria-label="EchoWatch">EchoWatch<i>.</i></a>
+  <nav class="mainnav" aria-label="{{ t('态势') }}">
+    {% for path, label in nav %}
+    <a href="{{ url(path) }}"{% if path == current %} aria-current="page"{% endif %}>{{ t(label) }}</a>
+    {% endfor %}
+  </nav>
+  <div class="acts">
+    <form class="qbox" action="/mentions" method="get" role="search">
+      <input type="search" name="q" value="{{ q or '' }}" placeholder="{{ t('如：Claude') if demo else t('搜索提及') }}" aria-label="{{ t('搜索提及') }}">
+      {% if lang == 'en' %}<input type="hidden" name="lang" value="en">{% endif %}
+      <button type="submit">{{ t('搜索') }}</button>
+    </form>
+    {% block cta %}{% endblock %}
+  </div>
+</div></header>
+
+{% if sandbox %}<div class="demo-bar" role="note"><div class="wrap">
+  <b>{{ t('沙盒演示') }}</b> {{ t('这份数据只有你看得到，随便改；闲置 6 小时后清除。') }}
+  <form method="post" action="/sandbox/reset" style="display:inline"><button type="submit" class="linkbtn">{{ t('重置') }}</button></form> ·
+  <a href="https://github.com/HUIIIM/echowatch#quick-start">{{ t('自部署监测你的品牌') }} →</a>
+</div></div>{% elif demo %}<div class="demo-bar" role="note"><div class="wrap">
+  <b>{{ t('公开演示') }}</b> {{ t('只读，作者已匿名，数据为真实公开讨论') }} ·
+  <a href="https://github.com/HUIIIM/echowatch#quick-start">{{ t('自部署监测你的品牌') }} →</a>
+</div></div>{% endif %}
+{% block alert %}{% endblock %}
+{% if flash %}<div class="flash{{ ' err' if flash_error }}" role="{{ 'alert' if flash_error else 'status' }}"><div class="wrap">{{ flash }}</div></div>{% endif %}
+
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site"><div class="wrap">
+  <div class="fgrid">
+    <div class="fbrand">
+      <a class="logo" href="{{ url('/') }}">EchoWatch<i>.</i></a>
+      <p>{{ t('开源舆情监听 · 自部署') }} — MCP-first. MIT.</p>
+      <div class="vline"><i></i>{{ t('当前版本') }}{{ colon }}{{ version }}</div>
+      <p class="note">{{ t('按 ? 查看键盘快捷键') }}</p>
+    </div>
+    <div><h2>EchoWatch</h2><ul>
+      {% for path, label in nav %}<li><a href="{{ url(path) }}">{{ t(label) }}</a></li>{% endfor %}
+    </ul></div>
+    <div><h2>{{ t('口径图例') }}</h2><ul class="legend">
+      <li><i class="sdot ok"></i>{{ t('实测') }}</li>
+      <li><i class="sdot wip"></i>{{ t('估算') }}</li>
+      <li><i class="sdot plan"></i>{{ t('待接') }}</li>
+    </ul></div>
+    <div><h2>vertciti</h2><ul>
+      <li><a href="https://vertciti.com">vertciti.com</a></li>
+      <li><a href="https://github.com/HUIIIM/echowatch">GitHub</a></li>
+    </ul></div>
+  </div>
+  <div class="legal">
+    <p><b>{{ 'Honesty boundary' if lang == 'en' else '诚实边界' }}{{ colon }}</b>{{ t('筛选辅助工具，不构成公关或投资建议。每个数字都可回溯到本机存储；未知显示为 —，绝不印 0。') }}</p>
+    <p>Built by <a href="https://vertciti.com">vertciti</a> — AI agent infrastructure.</p>
+  </div>
+</div></footer>
+<script src="/static/ew.js" defer></script>
+</body>
+</html>

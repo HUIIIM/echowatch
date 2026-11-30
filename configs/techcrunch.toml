@@ -1,0 +1,14 @@
+# TechCrunch public RSS feed (WordPress shape). No {keyword} in the URL,
+# so keyword matching happens client-side on title+text.
+name = "techcrunch"
+type = "rss"
+url_template = "https://techcrunch.com/feed/"
+cadence_minutes = 60
+
+[fields]
+id = "guid"
+title = "title"
+url = "link"
+author = "creator"
+text = "description"
+published = "pubDate"
