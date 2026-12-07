@@ -9,7 +9,7 @@
 # browser binaries and roughly triples the image size. Add it in a
 # derived image if you collect JS-heavy seed pages (docs/operations.md).
 # Pinned by digest (python:3.12-slim as of 2026-10-26); Dependabot's docker ecosystem bumps it.
-FROM python:3.12-slim@sha256:5b8b1421ccb6a525860a77863c049eab5847076cda34e030c75a80c58faf3f3c
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 LABEL org.opencontainers.image.title="EchoWatch" \
       org.opencontainers.image.description="The open-source listening system your AI agent can call." \
