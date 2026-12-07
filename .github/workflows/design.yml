@@ -18,7 +18,12 @@ jobs:
   dna-drift:
     permissions:
       contents: read
-    uses: HUIIIM/.github/.github/workflows/dna-drift.yml@1fbc6264aae879b14ca27e66db29b0e36ac68b0f # main 2026-10-27
+    # Pinned twice (vertciti-chat#33): the reusable workflow by SHA (5fd41e3 on HUIIIM/.github main: has the
+    # `ref` input and logs the compared snapshot identity, .github#153) and the comparison by release tag.
+    # The vendored file is byte-identical to dna-v4.1.2. A DNA upgrade is ONE deliberate PR that re-copies
+    # the vendored DNA and bumps `ref` together; a DNA release upstream can no longer turn unrelated PRs red.
+    uses: HUIIIM/.github/.github/workflows/dna-drift.yml@5fd41e363f9b1502a9f4d44d2077a0614398b341 # main@5fd41e3
     with:
       vendored: src/echowatch/web/static/dna/dna.css
       flavor: dna.css
+      ref: dna-v4.1.2
