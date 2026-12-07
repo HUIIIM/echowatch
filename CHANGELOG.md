@@ -5,6 +5,12 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — CI
+- The DNA drift check (`.github/workflows/design.yml`) now compares the vendored `dna.css` against the
+  pinned release `dna-v4.1.2` instead of upstream `main`, through a reusable-workflow pin that is
+  reachable again and logs which upstream snapshot it compared. A DNA release no longer turns unrelated
+  PRs red; adopting a new DNA version is one deliberate PR (re-copy plus `ref` bump).
+
 ## [1.0.0] - 2026-11-30
 
 First public release, under the MIT licence. EchoWatch 1.0.0 is the self-hosted media and
