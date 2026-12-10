@@ -48,9 +48,13 @@ import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import fastapi  # noqa: F401  (hard import: missing web group must fail, never silently green)
-import jinja2  # noqa: F401
 import pytest
+
+# Hard dependency gate: the repo sandbox tests return silently when the web
+# group is missing, so a missing group must fail this suite at import time,
+# never green it.
+for _dep in ("fastapi", "jinja2", "uvicorn"):
+    __import__(_dep)
 
 REPO = os.environ.get("ECHOWATCH_REPO", "") or str(Path(__file__).resolve().parents[1])
 if not REPO or not (Path(REPO) / "src" / "echowatch").is_dir():

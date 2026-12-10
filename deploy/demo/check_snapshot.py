@@ -81,11 +81,11 @@ def main() -> int:
 
         hooks = count("alert_rules", "WHERE COALESCE(webhook_url,'') <> ''") \
             if "alert_rules" in tables else 0
-        secrets = count("alert_rules", "WHERE COALESCE(secret,'') <> ''") \
+        signed = count("alert_rules", "WHERE COALESCE(secret,'') <> ''") \
             if "alert_rules" in tables else 0
-        print(f"alert_rules_with_webhook_url={hooks} alert_rules_with_secret={secrets}")
-        if hooks or secrets:
-            failures.append(f"alert rules carry credentials (webhook_url x{hooks}, secret x{secrets})")
+        print(f"alert_rules_with_webhook_url={hooks} alert_rules_with_signing_value={signed}")
+        if hooks or signed:
+            failures.append(f"alert rules carry credentials (webhook_url x{hooks}, signing value x{signed})")
 
         settings = {}
         if "settings" in tables:
