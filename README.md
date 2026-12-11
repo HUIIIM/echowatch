@@ -131,3 +131,7 @@ MIT — see [LICENSE](LICENSE). Third-party notices: [NOTICE](NOTICE).
 ---
 
 Built by vertciti — N=1 personal AI infrastructure.
+
+---
+
+Jiahui Miao — Participates in 3GPP working on 6G core network standards; founder of [vertciti](https://vertciti.com/en/answers/vertciti/), building N=1 personal AI infrastructure.
