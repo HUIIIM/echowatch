@@ -1,0 +1,51 @@
+name: Sandbox acceptance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandbox-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev,web]"
+      # The repo sandbox tests silently return when the web group is missing,
+      # so prove the dependencies are present before trusting any green.
+      - name: Web dependencies present (no silent green)
+        run: python3 -c "import fastapi, jinja2, uvicorn, pytest; print('web group present')"
+      # Two processes on purpose: the live-search limiter is module state.
+      - name: Repo sandbox tests
+        run: python -m pytest -q tests/test_sandbox.py
+      - name: Demo acceptance tests (zero real egress)
+        run: python -m pytest -q deploy/demo/test_sandbox_acceptance.py
+      - name: Snapshot gate on a synthetic snapshot
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "src")
+          from datetime import datetime, timezone
+          from echowatch.models import Item
+          from echowatch.store import Store
+          store = Store("/tmp/demo.db")
+          for k in range(12):
+              store.insert(Item("hn", f"seed-{k}", f"synthetic {k}",
+                                f"https://example.invalid/{k}", author="seed",
+                                published_at=datetime.now(timezone.utc)))
+          store.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+          store.close()
+          PY
+          python3 deploy/demo/check_snapshot.py /tmp/demo.db --min-items 12
