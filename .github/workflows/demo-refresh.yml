@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   rebuild:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
       - name: Trigger the demo rebuild
