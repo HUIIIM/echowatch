@@ -6,6 +6,8 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Changed — CI
+- `release.yml` grants `contents: write` and `packages: write` to its release job only, not to the whole
+  workflow; `demo-refresh.yml` has a 5-minute timeout.
 - The DNA drift check (`.github/workflows/design.yml`) now compares the vendored `dna.css` against the
   pinned release `dna-v4.1.2` instead of upstream `main`, through a reusable-workflow pin that is
   reachable again and logs which upstream snapshot it compared. A DNA release no longer turns unrelated
